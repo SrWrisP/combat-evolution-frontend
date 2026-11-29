@@ -1,0 +1,160 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const formData = new URLSearchParams();
+      formData.append("username", email);
+      formData.append("password", password);
+
+      const response = await fetch("http://127.0.0.1:8000/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem("token", data.access_token);
+        localStorage.setItem("rol", data.rol);
+
+        // Redirección condicional según rol
+        const userRole = String(data.rol).toUpperCase();
+        if (userRole === "CLIENTE") {
+          router.push("/");
+        } else {
+          router.push("/admin/inventario");
+        }
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        setError(errorData.detail || "Credenciales incorrectas. Inténtalo de nuevo.");
+      }
+    } catch (err) {
+      console.error("Error al iniciar sesión:", err);
+      setError("No se pudo conectar con el servidor. Verifica que esté activo.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <main className="flex-grow flex flex-col justify-center items-center font-sans px-4">
+
+      {/* Card container */}
+      <div className="w-full max-w-md bg-neutral-900/40 border border-neutral-900 rounded-3xl p-8 md:p-10 backdrop-blur-md z-10 relative shadow-[0_25px_60px_rgba(0,0,0,0.8)] overflow-hidden">
+        {/* Top subtle gradient line */}
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-600" />
+        
+        {/* Logo and title */}
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-flex items-center space-x-3 mb-6 group cursor-pointer">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
+              CE
+            </div>
+            <span className="text-xl font-black tracking-wider text-white">
+              COMBAT<span className="text-yellow-500">EVOLUTION</span>
+            </span>
+          </Link>
+          <h1 className="text-2xl font-extrabold text-white tracking-tight uppercase">
+            Iniciar <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500">Sesión</span>
+          </h1>
+          <p className="text-xs text-neutral-400 mt-2">
+            Ingresa al panel administrativo para gestionar el catálogo de productos.
+          </p>
+        </div>
+
+        {/* Error Notification */}
+        {error && (
+          <div className="mb-6 bg-red-500/10 border border-red-500/20 text-red-400 text-xs px-4 py-3 rounded-xl flex items-center gap-2 animate-pulse">
+            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Login Form */}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Email input */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">
+              Correo Electrónico
+            </label>
+            <input
+              type="email"
+              required
+              placeholder="ejemplo@combatevolution.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full bg-neutral-950 border border-neutral-800/80 focus:border-yellow-500/80 focus:ring-1 focus:ring-yellow-500/80 text-white rounded-xl px-4 py-3.5 text-sm transition-all duration-200 outline-none placeholder-neutral-600 font-sans"
+            />
+          </div>
+
+          {/* Password input */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">
+              Contraseña
+            </label>
+            <input
+              type="password"
+              required
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full bg-neutral-950 border border-neutral-800/80 focus:border-yellow-500/80 focus:ring-1 focus:ring-yellow-500/80 text-white rounded-xl px-4 py-3.5 text-sm transition-all duration-200 outline-none placeholder-neutral-600 font-sans"
+            />
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-350 hover:to-amber-450 text-neutral-950 py-3.5 rounded-xl text-sm font-extrabold uppercase tracking-wider shadow-[0_5px_20px_rgba(234,179,8,0.2)] hover:shadow-[0_5px_25px_rgba(234,179,8,0.3)] transition-all duration-350 transform hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center space-x-2"
+          >
+            {isLoading ? (
+              <>
+                <svg className="animate-spin h-5 w-5 text-neutral-950" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+                <span>Conectando...</span>
+              </>
+            ) : (
+              <span>Entrar</span>
+            )}
+          </button>
+        </form>
+
+        <div className="text-center mt-6 space-y-2">
+          <p className="text-xs text-neutral-500">
+            ¿No tienes cuenta?{" "}
+            <Link href="/registro" className="text-yellow-500 hover:text-yellow-400 transition-colors font-bold">
+              Regístrate aquí
+            </Link>
+          </p>
+          <div className="pt-2 border-t border-neutral-900">
+            <Link href="/" className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors uppercase font-bold tracking-wider">
+              ← Volver a la Tienda
+            </Link>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

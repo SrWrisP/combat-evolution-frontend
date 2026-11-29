@@ -24,10 +24,20 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="bg-neutral-950 text-white antialiased min-h-screen flex flex-col">
+        <div className="relative min-h-screen w-full overflow-x-hidden flex flex-col">
+          {/* Fondo global difuminado/glow responsivo para monitores ultra-wide */}
+          <div className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1600px] h-[600px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(234,179,8,0.12),rgba(255,255,255,0))]" />
+            <div className="absolute top-[30%] -right-[200px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.03),transparent_75%)]" />
+            <div className="absolute bottom-[10%] -left-[200px] w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(202,138,4,0.02),transparent_75%)]" />
+          </div>
+          {children}
+        </div>
+      </body>
     </html>
   );
 }
