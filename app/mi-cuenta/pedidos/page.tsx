@@ -15,9 +15,11 @@ import {
   ShoppingBag,
   ArrowRight,
   Tag,
+  CreditCard,
 } from "lucide-react";
 import { API_URL } from "@/lib/api";
 import { formatCOP, formatFechaCO } from "@/lib/format";
+import { iniciarPagoWompi, redirigirACheckoutWompi, WompiError } from "@/lib/wompi";
 
 interface PedidoDetalle {
   id?: string;
@@ -89,6 +91,8 @@ export default function MisPedidosPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [nuevoPedidoId, setNuevoPedidoId] = useState<string | null>(null);
+  const [pagandoPedidoId, setPagandoPedidoId] = useState<string | null>(null);
+  const [wompiAlertMsg, setWompiAlertMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -142,6 +146,28 @@ export default function MisPedidosPage() {
 
     fetchPedidos();
   }, [router]);
+
+  const handlePagarConWompi = async (pedidoId: string) => {
+    const tok = localStorage.getItem("token");
+    if (!tok) {
+      router.replace("/login");
+      return;
+    }
+    setWompiAlertMsg(null);
+    setPagandoPedidoId(pedidoId);
+    try {
+      const wompiData = await iniciarPagoWompi(pedidoId, tok);
+      redirigirACheckoutWompi(wompiData);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof WompiError
+          ? err.detail || err.message
+          : "No se pudo iniciar el pago con Wompi. Inténtalo de nuevo.";
+      setWompiAlertMsg(msg);
+    } finally {
+      setPagandoPedidoId(null);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -200,6 +226,29 @@ export default function MisPedidosPage() {
             </h2>
             <p className="text-xs text-red-200/80 mt-1">{errorMsg}</p>
           </div>
+        </div>
+      )}
+
+      {/* Alerta Wompi */}
+      {wompiAlertMsg && (
+        <div
+          role="alert"
+          className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-5 flex items-start gap-3 text-amber-300"
+        >
+          <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <h2 className="text-sm font-bold uppercase tracking-wide">
+              No se pudo iniciar el pago con Wompi
+            </h2>
+            <p className="text-xs text-amber-200/80 mt-1 break-words">{wompiAlertMsg}</p>
+          </div>
+          <button
+            onClick={() => setWompiAlertMsg(null)}
+            className="shrink-0 text-amber-400/60 hover:text-amber-300 transition-colors text-lg leading-none"
+            aria-label="Cerrar alerta"
+          >
+            ×
+          </button>
         </div>
       )}
 
@@ -268,13 +317,34 @@ export default function MisPedidosPage() {
                     </div>
                   </div>
 
-                  <div className="sm:text-right">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                      Total del Pedido
-                    </p>
-                    <p className="text-xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500">
-                      {formatCOP(Number(pedido.total))}
-                    </p>
+                  <div className="sm:text-right flex flex-col items-end gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                        Total del Pedido
+                      </p>
+                      <p className="text-xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500">
+                        {formatCOP(Number(pedido.total))}
+                      </p>
+                    </div>
+                    {pedido.estado === "pendiente" && (
+                      <button
+                        onClick={() => handlePagarConWompi(pedido.id)}
+                        disabled={pagandoPedidoId === pedido.id}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-neutral-950 font-extrabold text-[11px] uppercase tracking-wider shadow-[0_4px_15px_rgba(234,179,8,0.2)] transition-all disabled:opacity-50 disabled:pointer-events-none"
+                      >
+                        {pagandoPedidoId === pedido.id ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Iniciando...</span>
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="w-3.5 h-3.5" />
+                            <span>Pagar con Wompi</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
 

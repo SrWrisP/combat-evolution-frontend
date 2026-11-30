@@ -22,6 +22,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { API_URL } from "@/lib/api";
 import { formatCOP } from "@/lib/format";
+import { iniciarPagoWompi, redirigirACheckoutWompi, WompiError } from "@/lib/wompi";
 
 function extractErrorDetail(data: unknown, fallback: string): string {
   if (data && typeof data === "object" && "detail" in data) {
@@ -54,6 +55,10 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
+
+  // Estado si el pedido se creó pero Wompi falló (ej. 503 por credenciales faltantes)
+  const [pedidoPendienteId, setPedidoPendienteId] = useState<string | null>(null);
+  const [wompiErrorMsg, setWompiErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const readAuth = () => {
@@ -102,10 +107,23 @@ export default function CheckoutPage() {
       });
 
       if (response.status === 201) {
-        const data = await response.json();
+        const pedidoCreado = await response.json();
         clearCart();
-        router.push(`/mi-cuenta/pedidos?nuevo=${encodeURIComponent(String(data.id))}`);
-        return;
+
+        try {
+          const wompiData = await iniciarPagoWompi(String(pedidoCreado.id), token);
+          redirigirACheckoutWompi(wompiData);
+          return;
+        } catch (wompiErr: unknown) {
+          console.error("Error iniciando pago Wompi:", wompiErr);
+          const detail =
+            wompiErr instanceof WompiError
+              ? wompiErr.detail || wompiErr.message
+              : "No se pudo iniciar automáticamente la pasarela de pagos. Tu pedido ya fue guardado como pendiente.";
+          setPedidoPendienteId(String(pedidoCreado.id));
+          setWompiErrorMsg(detail);
+          return;
+        }
       }
 
       if (response.status === 401) {
@@ -150,6 +168,46 @@ export default function CheckoutPage() {
         <p className="text-xs font-bold uppercase tracking-widest text-neutral-400 mt-4">
           Preparando Checkout...
         </p>
+      </main>
+    );
+  }
+
+  // Vista en caso de que el pedido fue creado pero el pago con Wompi falló
+  if (pedidoPendienteId) {
+    return (
+      <main className="flex-grow flex flex-col items-center justify-center px-6 py-16 text-center">
+        <div className="max-w-lg w-full bg-neutral-900/40 border border-neutral-800 rounded-3xl p-8 md:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] space-y-6 text-left">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <AlertCircle className="w-8 h-8" />
+          </div>
+          <div className="space-y-2">
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 inline-block">
+              Pedido Registrado — Pago Pendiente
+            </span>
+            <h1 className="text-2xl font-black uppercase tracking-tight text-white">
+              Tu pedido fue registrado con éxito
+            </h1>
+            <p className="text-sm text-neutral-300 leading-relaxed">
+              El pedido <span className="font-mono font-bold text-white">#{pedidoPendienteId.slice(0, 8).toUpperCase()}</span> fue creado correctamente en nuestro sistema. Sin embargo, no se pudo iniciar automáticamente la pasarela de pagos Wompi:
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-800 text-xs text-amber-300/90 font-mono leading-relaxed">
+            {wompiErrorMsg || "Error al conectar con la pasarela de pago Wompi."}
+          </div>
+
+          <p className="text-xs text-neutral-400 leading-relaxed">
+            Tus productos han quedado apartados. Puedes ingresar a tu sección de pedidos para reintentar el pago en cualquier momento.
+          </p>
+
+          <Link
+            href="/mi-cuenta/pedidos"
+            className="flex items-center justify-center gap-2 w-full py-4 px-6 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-neutral-950 font-extrabold text-xs uppercase tracking-wider shadow-[0_5px_20px_rgba(234,179,8,0.25)] transition-all"
+          >
+            <span>Ir a Mis Pedidos</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </main>
     );
   }
@@ -405,15 +463,24 @@ export default function CheckoutPage() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Procesando Pedido...</span>
+                  <span>Preparando pago seguro...</span>
                 </>
               ) : (
                 <>
-                  <span>Confirmar Pedido</span>
+                  <span>Continuar al Pago con Wompi</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
+
+            <div className="pt-1 text-center">
+              <p className="text-[11px] text-neutral-400 flex items-center justify-center gap-1.5 leading-tight">
+                <ShieldCheck className="w-3.5 h-3.5 text-yellow-500 shrink-0" />
+                <span>
+                  El pago se procesa de forma segura a través de Wompi con PSE, Nequi, Bancolombia o tarjeta.
+                </span>
+              </p>
+            </div>
           </form>
         </section>
 
