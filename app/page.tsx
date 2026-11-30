@@ -651,27 +651,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-neutral-900 bg-neutral-950 py-10 px-6 mt-auto text-neutral-500 text-xs z-10">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center">
-            <img
-              src="/brand/logo-full-dark.png"
-              alt="CombatEvolution"
-              className="h-10 w-auto object-contain"
-            />
-          </div>
-
-          <p className="text-center md:text-left">
-            &copy; {new Date().getFullYear()} Combat Evolution. Configurador personalizado de equipo para luchadores de élite.
-          </p>
-
-          <div className="flex space-x-6">
-            <a href="#" className="hover:text-yellow-500 transition-colors duration-300">Términos</a>
-            <a href="#" className="hover:text-yellow-500 transition-colors duration-300">Privacidad</a>
-          </div>
-        </div>
-      </footer>
     </main>
   );
 }

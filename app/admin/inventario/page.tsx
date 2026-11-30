@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { API_URL } from "@/lib/api";
 
 interface ApiVariante {
   id: string;
@@ -16,7 +17,7 @@ interface ApiProduct {
   nombre: string;
   descripcion: string;
   imagen_url: string | null;
-  categoria: string;
+  categoria?: string;
   variantes: ApiVariante[];
 }
 
@@ -28,7 +29,7 @@ export default function Inventario() {
     setIsLoading(true);
     try {
       // Petición paginada por defecto (primeros 100 productos para prever DOS y optimizar)
-      const response = await fetch("http://127.0.0.1:8000/productos?limit=100");
+      const response = await fetch(`${API_URL}/productos?limit=100`);
       if (response.ok) {
         const data = await response.json();
         setProductos(data);
@@ -52,7 +53,7 @@ export default function Inventario() {
     }
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/productos/${id}`, {
+      const response = await fetch(`${API_URL}/productos/${id}`, {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${localStorage.getItem('token')}`,
@@ -183,8 +184,10 @@ export default function Inventario() {
                   <tbody className="divide-y divide-neutral-900/60 text-sm">
                     {productos.map((producto) => {
                       const totalStock = getStockTotal(producto.variantes);
-                      // Extraer disciplina del atributo de la primera variante
-                      const disciplina = producto.variantes?.[0]?.atributos?.disciplina || "N/A";
+                      // Extraer disciplina y categoría del atributo de la primera variante
+                      const firstAttr = producto.variantes?.[0]?.atributos || {};
+                      const disciplina = firstAttr.disciplina || "N/A";
+                      const categoria = firstAttr.categoria || producto.categoria || "N/A";
                       
                       return (
                         <tr
@@ -226,7 +229,7 @@ export default function Inventario() {
                           {/* Categoría */}
                           <td className="py-4 px-6 text-neutral-300">
                             <span className="bg-amber-500/5 border border-amber-500/10 text-amber-500/90 text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-lg">
-                              {producto.categoria}
+                              {categoria}
                             </span>
                           </td>
 

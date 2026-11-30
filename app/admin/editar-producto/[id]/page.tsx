@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { API_URL } from "@/lib/api";
 
 interface Variant {
   sku?: string;
@@ -35,7 +36,7 @@ export default function EditarProducto() {
 
     const fetchProducto = async () => {
       try {
-        const response = await fetch(`http://127.0.0.1:8000/productos/${id}`);
+        const response = await fetch(`${API_URL}/productos/${id}`);
         if (response.ok) {
           const data = await response.json();
           setNombre(data.nombre);
@@ -128,7 +129,7 @@ export default function EditarProducto() {
     }
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/productos/${id}`, {
+      const response = await fetch(`${API_URL}/productos/${id}`, {
         method: "PUT",
         headers: {
           "Authorization": `Bearer ${localStorage.getItem('token')}`,
@@ -240,9 +241,10 @@ export default function EditarProducto() {
                         className="w-full bg-neutral-950 border border-neutral-800/80 focus:border-yellow-500/80 focus:ring-1 focus:ring-yellow-500/80 text-white rounded-xl px-4 py-3 text-sm transition-all duration-200 outline-none appearance-none cursor-pointer"
                       >
                         <option value="Boxeo">Boxeo</option>
-                        <option value="Muay Thai">Muay Thai</option>
+                        <option value="Kickboxing">Kickboxing</option>
                         <option value="MMA">MMA</option>
                         <option value="BJJ">BJJ</option>
+                        <option value="Muay Thai">Muay Thai</option>
                       </select>
                       <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-500">
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
