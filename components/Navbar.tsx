@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { User, Package } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
 export default function Navbar() {
@@ -13,7 +14,6 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userRole, setUserRole] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
-  const [ordersNotice, setOrdersNotice] = useState(false);
 
   // Sincronizar token y rol cada vez que cambia la ruta (ej. tras login -> /)
   useEffect(() => {
@@ -31,7 +31,6 @@ export default function Navbar() {
 
     syncAuth();
     setShowDropdown(false);
-    setOrdersNotice(false);
 
     window.addEventListener("storage", syncAuth);
     return () => window.removeEventListener("storage", syncAuth);
@@ -60,7 +59,6 @@ export default function Navbar() {
     setIsLoggedIn(false);
     setUserRole("");
     setShowDropdown(false);
-    setOrdersNotice(false);
     router.push("/login");
   };
 
@@ -106,10 +104,7 @@ export default function Navbar() {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => {
-                  setShowDropdown((prev) => !prev);
-                  setOrdersNotice(false);
-                }}
+                onClick={() => setShowDropdown((prev) => !prev)}
                 className="flex items-center space-x-2 border border-neutral-800 hover:border-yellow-500/35 bg-transparent hover:bg-neutral-800 text-neutral-300 hover:text-white px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 group cursor-pointer"
               >
                 <svg
@@ -155,6 +150,24 @@ export default function Navbar() {
                       </p>
                     </div>
 
+                    <Link
+                      href="/mi-cuenta"
+                      onClick={() => setShowDropdown(false)}
+                      className="flex items-center space-x-2 px-4 py-2.5 text-xs font-semibold text-neutral-300 hover:text-white hover:bg-neutral-900/60 transition-colors"
+                    >
+                      <User className="w-4 h-4 text-neutral-400" />
+                      <span>Mi Perfil</span>
+                    </Link>
+
+                    <Link
+                      href="/mi-cuenta/pedidos"
+                      onClick={() => setShowDropdown(false)}
+                      className="flex items-center space-x-2 px-4 py-2.5 text-xs font-semibold text-neutral-300 hover:text-white hover:bg-neutral-900/60 transition-colors"
+                    >
+                      <Package className="w-4 h-4 text-neutral-400" />
+                      <span>Mis Pedidos</span>
+                    </Link>
+
                     {(userRole === "ADMIN" || userRole === "VENDEDOR") && (
                       <Link
                         href="/admin/inventario"
@@ -176,36 +189,6 @@ export default function Navbar() {
                         </svg>
                         <span>Panel de Control</span>
                       </Link>
-                    )}
-
-                    {userRole === "CLIENTE" && (
-                      <div className="flex flex-col">
-                        <button
-                          type="button"
-                          onClick={() => setOrdersNotice(true)}
-                          className="w-full flex items-center space-x-2 px-4 py-2.5 text-xs font-semibold text-neutral-300 hover:text-white hover:bg-neutral-900/60 transition-colors text-left cursor-pointer"
-                        >
-                          <svg
-                            className="w-4 h-4 text-neutral-400"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-                            />
-                          </svg>
-                          <span>Mis Pedidos</span>
-                        </button>
-                        {ordersNotice && (
-                          <p className="px-4 pb-2 text-[11px] text-amber-400/90 leading-snug">
-                            Disponible próximamente en el módulo de pedidos.
-                          </p>
-                        )}
-                      </div>
                     )}
 
                     <button

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   X,
   ShoppingBag,
@@ -9,20 +10,12 @@ import {
   Minus,
   Package,
   ArrowRight,
-  Info,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-
-function formatCOP(val: number): string {
-  return new Intl.NumberFormat("es-CO", {
-    style: "currency",
-    currency: "COP",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(val);
-}
+import { formatCOP } from "@/lib/format";
 
 export default function CartDrawer() {
+  const router = useRouter();
   const {
     items,
     totalItems,
@@ -34,14 +27,9 @@ export default function CartDrawer() {
     clearCart,
   } = useCart();
 
-  const [checkoutNotice, setCheckoutNotice] = useState(false);
-
-  // Limpiar aviso al cerrar/abrir y permitir cerrar con tecla Escape
+  // Permitir cerrar con tecla Escape
   useEffect(() => {
-    if (!isCartOpen) {
-      setCheckoutNotice(false);
-      return;
-    }
+    if (!isCartOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeCart();
@@ -49,6 +37,11 @@ export default function CartDrawer() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isCartOpen, closeCart]);
+
+  const handleCheckout = () => {
+    closeCart();
+    router.push("/checkout");
+  };
 
   if (!isCartOpen) return null;
 
@@ -215,19 +208,10 @@ export default function CartDrawer() {
                 </span>
               </div>
 
-              {checkoutNotice && (
-                <div className="flex items-start gap-2.5 bg-amber-500/10 border border-amber-500/30 text-amber-300 px-3.5 py-3 rounded-xl text-xs leading-relaxed">
-                  <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <span>
-                    El módulo de checkout y confirmación de pedidos se habilitará en el siguiente paso. Tu carrito permanecerá guardado.
-                  </span>
-                </div>
-              )}
-
               <div className="space-y-2.5">
                 <button
                   type="button"
-                  onClick={() => setCheckoutNotice(true)}
+                  onClick={handleCheckout}
                   className="w-full py-3.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-neutral-950 font-extrabold text-xs uppercase tracking-wider shadow-[0_5px_20px_rgba(234,179,8,0.25)] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Finalizar Compra</span>
