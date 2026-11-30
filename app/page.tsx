@@ -54,9 +54,9 @@ const DISCIPLINES: Discipline[] = [
     accentColor: "border-amber-500/30 hover:border-amber-500",
   },
   {
-    id: "Taekwondo",
-    name: "Taekwondo",
-    description: "El camino de los pies y las manos. Velocidad, agilidad y patadas de alto impacto.",
+    id: "Kickboxing",
+    name: "Kickboxing",
+    description: "El arte del golpeo híbrido de puños, patadas y rodillazos de alto impacto.",
     iconBg: "from-orange-500/20 to-neutral-950",
     accentColor: "border-orange-500/30 hover:border-orange-500",
   },
@@ -118,15 +118,26 @@ const BoxeoIcon = () => (
   </svg>
 );
 
-const TaekwondoIcon = () => (
+const KickboxingIcon = () => (
   <svg className="w-16 h-16 text-orange-500/90 drop-shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-transform duration-500 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25">
-    {/* Figura estilizada de patada alta - pierna extendida */}
-    <circle cx="12" cy="3.5" r="1.5" strokeLinecap="round" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v5l-3 3" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 10l4-4" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 13l-4 4.5c-.5.6-.3 1.4.4 1.7l.6.2" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 10l2 7-2 3" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M14 17l3 1.5" />
+    {/* Cabeza del atleta */}
+    <circle cx="12" cy="3.5" r="1.4" strokeLinecap="round" />
+    {/* Torso en posición de guardia */}
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 5l-1 4.5" />
+    {/* Brazo derecho extendido con puño (guante) */}
+    <path strokeLinecap="round" strokeLinejoin="round" d="M11 6.5l-4.5 2.5" />
+    <rect x="4.5" y="8" width="2.2" height="1.5" rx="0.5" strokeLinecap="round" strokeLinejoin="round" />
+    {/* Brazo izquierdo en guardia */}
+    <path strokeLinecap="round" strokeLinejoin="round" d="M11.5 7l3 1.5" />
+    <rect x="14" y="7.5" width="1.8" height="1.3" rx="0.4" strokeLinecap="round" strokeLinejoin="round" />
+    {/* Pierna de apoyo */}
+    <path strokeLinecap="round" strokeLinejoin="round" d="M11 9.5l-1 5.5" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M10 15l-1 3.5" />
+    {/* Pierna de patada circular elevada (roundhouse) */}
+    <path strokeLinecap="round" strokeLinejoin="round" d="M11 9.5l2 3" />
+    {/* Espinillera / tibia en el impacto */}
+    <path strokeLinecap="round" strokeLinejoin="round" d="M13 12.5l4.5-2" />
+    <rect x="16.5" y="9.5" width="1.5" height="2.5" rx="0.5" transform="rotate(-25 16.5 9.5)" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -296,8 +307,8 @@ export default function Home() {
     switch (id) {
       case "Boxeo":
         return <BoxeoIcon />;
-      case "Taekwondo":
-        return <TaekwondoIcon />;
+      case "Kickboxing":
+        return <KickboxingIcon />;
       case "MMA":
         return <MmaIcon />;
       case "BJJ":
