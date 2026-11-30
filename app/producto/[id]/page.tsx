@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, FormEvent } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { Star, MessageSquare, Send, LogIn, CheckCircle2, AlertCircle } from "lucide-react";
+import { API_URL } from "@/lib/api";
 
 interface ApiVariante {
   id: string;
@@ -17,8 +19,41 @@ interface ApiProduct {
   nombre: string;
   descripcion: string;
   imagen_url: string | null;
-  categoria: string;
   variantes: ApiVariante[];
+}
+
+interface ApiResena {
+  id: string;
+  usuario_id: string;
+  usuario_nombre: string;
+  calificacion: number;
+  comentario: string | null;
+  fecha_creacion: string;
+}
+
+function StarRating({
+  value,
+  size = "sm",
+}: {
+  value: number;
+  size?: "sm" | "md";
+}) {
+  const filledCount = Math.round(value);
+  const iconSize = size === "md" ? "w-5 h-5" : "w-4 h-4";
+  return (
+    <div className="flex items-center gap-0.5" aria-label={`Calificación ${value.toFixed(1)} de 5`}>
+      {[1, 2, 3, 4, 5].map((s) => (
+        <Star
+          key={s}
+          className={`${iconSize} ${
+            s <= filledCount
+              ? "text-yellow-400 fill-yellow-400"
+              : "text-neutral-700"
+          }`}
+        />
+      ))}
+    </div>
+  );
 }
 
 export default function ProductoDetalle() {
@@ -30,6 +65,22 @@ export default function ProductoDetalle() {
   const [cartCount, setCartCount] = useState(0);
   const [notification, setNotification] = useState<string | null>(null);
 
+  // Reviews state
+  const [resenas, setResenas] = useState<ApiResena[]>([]);
+  const [resenasLoading, setResenasLoading] = useState(true);
+  const [token, setToken] = useState<string | null>(null);
+  const [rating, setRating] = useState<number>(0);
+  const [hoverRating, setHoverRating] = useState<number>(0);
+  const [comentario, setComentario] = useState("");
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [reviewSuccess, setReviewSuccess] = useState<string | null>(null);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  useEffect(() => {
+    setToken(localStorage.getItem("token"));
+  }, []);
+
   useEffect(() => {
     if (!id) return;
 
@@ -37,7 +88,7 @@ export default function ProductoDetalle() {
       setIsLoading(true);
       setError(false);
       try {
-        const res = await fetch(`http://127.0.0.1:8000/productos/${id}`);
+        const res = await fetch(`${API_URL}/productos/${id}`);
         if (!res.ok) {
           setError(true);
           return;
@@ -55,7 +106,23 @@ export default function ProductoDetalle() {
       }
     };
 
+    const fetchResenas = async () => {
+      setResenasLoading(true);
+      try {
+        const res = await fetch(`${API_URL}/productos/${id}/resenas`);
+        if (res.ok) {
+          const data: ApiResena[] = await res.json();
+          setResenas(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        console.error("Error fetching reviews:", err);
+      } finally {
+        setResenasLoading(false);
+      }
+    };
+
     fetchProducto();
+    fetchResenas();
   }, [id]);
 
   const handleAddToCart = () => {
@@ -73,6 +140,75 @@ export default function ProductoDetalle() {
       currency: "COP",
       minimumFractionDigits: 0,
     }).format(val);
+  };
+
+  const formatFecha = (iso: string) => {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return iso;
+    return new Intl.DateTimeFormat("es-CO", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }).format(date);
+  };
+
+  const totalResenas = resenas.length;
+  const promedioCalificacion =
+    totalResenas > 0
+      ? resenas.reduce((acc, r) => acc + r.calificacion, 0) / totalResenas
+      : 0;
+
+  const handleSubmitReview = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!id || !token) return;
+
+    setReviewError(null);
+    setReviewSuccess(null);
+    setSessionExpired(false);
+
+    if (rating < 1 || rating > 5) {
+      setReviewError("Por favor selecciona una calificación de 1 a 5 estrellas.");
+      return;
+    }
+
+    setIsSubmittingReview(true);
+    try {
+      const res = await fetch(`${API_URL}/productos/${id}/resenas`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          calificacion: rating,
+          comentario: comentario.trim() || null,
+        }),
+      });
+
+      if (res.status === 401) {
+        setSessionExpired(true);
+        setReviewError("Tu sesión ha expirado. Inicia sesión nuevamente para publicar tu reseña.");
+        return;
+      }
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        setReviewError(errData?.detail || "No se pudo publicar tu reseña. Inténtalo de nuevo.");
+        return;
+      }
+
+      const nuevaResena: ApiResena = await res.json();
+      setResenas((prev) => [nuevaResena, ...prev]);
+      setRating(0);
+      setHoverRating(0);
+      setComentario("");
+      setReviewSuccess("¡Gracias! Tu reseña se ha publicado correctamente.");
+    } catch (err) {
+      console.error("Error submitting review:", err);
+      setReviewError("Error de conexión al enviar la reseña.");
+    } finally {
+      setIsSubmittingReview(false);
+    }
   };
 
   if (isLoading) {
@@ -187,7 +323,9 @@ export default function ProductoDetalle() {
               )}
               <div className="absolute top-4 left-4">
                 <span className="text-[10px] uppercase font-bold tracking-widest bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 px-3 py-1 rounded-full backdrop-blur-md">
-                  {producto.categoria}
+                  {selectedVariant?.atributos?.categoria ||
+                    producto.variantes?.[0]?.atributos?.categoria ||
+                    "Equipamiento"}
                 </span>
               </div>
             </div>
@@ -204,14 +342,21 @@ export default function ProductoDetalle() {
               </h1>
               
               <div className="mt-4 flex items-center space-x-2">
-                <div className="flex text-yellow-400">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <svg key={s} className="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                  ))}
-                </div>
-                <span className="text-xs font-bold text-neutral-400">(5.0)</span>
+                {totalResenas > 0 ? (
+                  <>
+                    <StarRating value={promedioCalificacion} size="sm" />
+                    <span className="text-xs font-bold text-neutral-300 font-mono">
+                      {promedioCalificacion.toFixed(1)}
+                    </span>
+                    <span className="text-xs text-neutral-500">
+                      ({totalResenas} {totalResenas === 1 ? "opinión" : "opiniones"})
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-xs text-neutral-500">
+                    Sin calificaciones aún — sé el primero en opinar
+                  </span>
+                )}
               </div>
             </div>
 
@@ -289,62 +434,177 @@ export default function ProductoDetalle() {
           </div>
 
           <div className="bg-neutral-900/40 border border-neutral-900 rounded-3xl p-6 md:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-neutral-850 pb-6 gap-4">
-              <div className="flex items-center space-x-4">
-                <div className="text-4xl font-black text-white font-mono">5.0</div>
-                <div>
-                  <div className="flex text-yellow-400">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <svg key={s} className="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
+            {/* Summary header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-neutral-800/80 pb-6 gap-4">
+              {totalResenas > 0 ? (
+                <div className="flex items-center space-x-4">
+                  <div className="text-4xl font-black text-white font-mono">
+                    {promedioCalificacion.toFixed(1)}
                   </div>
-                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Basado en opiniones locales</span>
+                  <div className="space-y-1">
+                    <StarRating value={promedioCalificacion} size="sm" />
+                    <span className="block text-[11px] font-bold text-neutral-400 uppercase tracking-widest">
+                      Basado en {totalResenas} {totalResenas === 1 ? "opinión" : "opiniones"}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="flex items-center space-x-3 text-neutral-400">
+                  <MessageSquare className="w-5 h-5 text-yellow-500/70" />
+                  <span className="text-xs font-semibold">
+                    Sin calificaciones aún — sé el primero en opinar
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Interactive Review Form or Login Prompt */}
+            <div className="border-b border-neutral-800/80 pb-6">
+              {token ? (
+                <form onSubmit={handleSubmitReview} className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
+                      Escribe tu reseña
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => {
+                        const active = star <= (hoverRating || rating);
+                        return (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setRating(star)}
+                            onMouseEnter={() => setHoverRating(star)}
+                            onMouseLeave={() => setHoverRating(0)}
+                            className="p-1 transition-transform duration-150 hover:scale-110 focus:outline-none"
+                            aria-label={`Calificar con ${star} ${star === 1 ? "estrella" : "estrellas"}`}
+                          >
+                            <Star
+                              className={`w-6 h-6 transition-colors ${
+                                active
+                                  ? "text-yellow-400 fill-yellow-400"
+                                  : "text-neutral-700 hover:text-neutral-500"
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
+                      {rating > 0 && (
+                        <span className="ml-2 text-xs font-mono font-bold text-yellow-400">
+                          {rating}/5
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <textarea
+                      value={comentario}
+                      onChange={(e) => setComentario(e.target.value)}
+                      maxLength={1000}
+                      rows={3}
+                      placeholder="Cuéntanos tu experiencia con este producto (opcional)..."
+                      className="w-full bg-neutral-950/80 border border-neutral-800 focus:border-yellow-500/60 rounded-2xl px-4 py-3 text-sm text-neutral-100 placeholder-neutral-500 outline-none transition-colors resize-none"
+                    />
+                    <div className="flex justify-end mt-1">
+                      <span className="text-[10px] font-mono text-neutral-500">
+                        {comentario.length}/1000
+                      </span>
+                    </div>
+                  </div>
+
+                  {reviewError && (
+                    <div className="flex items-center justify-between gap-3 bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl text-xs">
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <span>{reviewError}</span>
+                      </div>
+                      {sessionExpired && (
+                        <Link
+                          href="/login"
+                          className="shrink-0 font-bold uppercase tracking-wider text-yellow-400 hover:text-yellow-300 underline"
+                        >
+                          Iniciar sesión
+                        </Link>
+                      )}
+                    </div>
+                  )}
+
+                  {reviewSuccess && (
+                    <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl text-xs">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>{reviewSuccess}</span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={isSubmittingReview}
+                      className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-neutral-950 font-extrabold text-xs uppercase tracking-wider px-5 py-3 rounded-xl shadow-[0_0_15px_rgba(234,179,8,0.2)] transition-all disabled:opacity-50 disabled:pointer-events-none"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{isSubmittingReview ? "Publicando..." : "Publicar Reseña"}</span>
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-neutral-950/60 border border-neutral-800/80 rounded-2xl p-4">
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold text-neutral-200">
+                      ¿Ya probaste este equipamiento?
+                    </p>
+                    <p className="text-[11px] text-neutral-400">
+                      Inicia sesión para dejar tu calificación y opinión.
+                    </p>
+                  </div>
+                  <Link
+                    href="/login"
+                    className="inline-flex items-center justify-center gap-2 bg-neutral-900 hover:bg-neutral-800 border border-yellow-500/30 text-yellow-400 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl transition-colors shrink-0"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Iniciar Sesión</span>
+                  </Link>
+                </div>
+              )}
             </div>
 
             {/* List of reviews */}
-            <div className="space-y-6">
-              <div className="border-b border-neutral-850 pb-6">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <span className="text-sm font-bold text-white block">Esteban R.</span>
-                    <span className="text-[10px] text-neutral-500">Peleador Amateur</span>
-                  </div>
-                  <div className="flex text-yellow-400">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <svg key={s} className="w-3 h-3 fill-current" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                </div>
-                <p className="text-xs text-neutral-300 leading-relaxed">
-                  Excelente calidad de costuras, muy cómodo en la zona del puño y con un ajuste de muñeca espectacular para evitar lesiones. Recomendado 100%.
-                </p>
+            {resenasLoading ? (
+              <div className="py-6 text-center text-xs text-neutral-500 uppercase tracking-widest animate-pulse">
+                Cargando reseñas...
               </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <span className="text-sm font-bold text-white block">Valentina M.</span>
-                    <span className="text-[10px] text-neutral-500">Practicante de Muay Thai</span>
+            ) : totalResenas > 0 ? (
+              <div className="space-y-6">
+                {resenas.map((resena, index) => (
+                  <div
+                    key={resena.id}
+                    className={
+                      index < resenas.length - 1
+                        ? "border-b border-neutral-800/80 pb-6"
+                        : ""
+                    }
+                  >
+                    <div className="flex items-center justify-between mb-2.5 gap-3">
+                      <div>
+                        <span className="text-sm font-bold text-white block">
+                          {resena.usuario_nombre}
+                        </span>
+                        <span className="text-[11px] text-neutral-500">
+                          {formatFecha(resena.fecha_creacion)}
+                        </span>
+                      </div>
+                      <StarRating value={resena.calificacion} size="sm" />
+                    </div>
+                    {resena.comentario && (
+                      <p className="text-xs text-neutral-300 leading-relaxed whitespace-pre-line">
+                        {resena.comentario}
+                      </p>
+                    )}
                   </div>
-                  <div className="flex text-yellow-400">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <svg key={s} className="w-3 h-3 fill-current" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                </div>
-                <p className="text-xs text-neutral-300 leading-relaxed">
-                  Me encanta el diseño estético de la marca. Además, la amortiguación del impacto es muy buena para sparring duro.
-                </p>
+                ))}
               </div>
-            </div>
+            ) : null}
           </div>
         </div>
       </section>
