@@ -17,6 +17,7 @@ interface Discipline {
   description: string;
   iconBg: string;
   accentColor: string;
+  image: string;
 }
 
 interface EquipmentCategory {
@@ -52,6 +53,7 @@ const DISCIPLINES: Discipline[] = [
     description: "El arte clásico del golpeo de puños, juego de piernas y esquivas rápidas.",
     iconBg: "from-amber-500/20 to-neutral-950",
     accentColor: "border-amber-500/30 hover:border-amber-500",
+    image: "/disciplinas/boxeo.png",
   },
   {
     id: "Kickboxing",
@@ -59,6 +61,7 @@ const DISCIPLINES: Discipline[] = [
     description: "El arte del golpeo híbrido de puños, patadas y rodillazos de alto impacto.",
     iconBg: "from-orange-500/20 to-neutral-950",
     accentColor: "border-orange-500/30 hover:border-orange-500",
+    image: "/disciplinas/kickboxing.png",
   },
   {
     id: "MMA",
@@ -66,6 +69,7 @@ const DISCIPLINES: Discipline[] = [
     description: "Artes Marciales Mixtas. Transición perfecta entre golpeo de pie y grappling.",
     iconBg: "from-yellow-500/20 to-neutral-950",
     accentColor: "border-yellow-500/30 hover:border-yellow-500",
+    image: "/disciplinas/mma.png",
   },
   {
     id: "BJJ",
@@ -73,6 +77,7 @@ const DISCIPLINES: Discipline[] = [
     description: "Brazilian Jiu-Jitsu. El arte suave enfocado en derribos, control y sumisiones.",
     iconBg: "from-yellow-600/20 to-neutral-950",
     accentColor: "border-yellow-600/30 hover:border-yellow-600",
+    image: "/disciplinas/bjj.png",
   },
 ];
 
@@ -109,55 +114,7 @@ const CATEGORIES: EquipmentCategory[] = [
   },
 ];
 
-// Beautiful inline SVG Icons
-const BoxeoIcon = () => (
-  <svg className="w-16 h-16 text-amber-500/90 drop-shadow-[0_0_15px_rgba(245,158,11,0.3)] transition-transform duration-500 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 14c2.5 0 4-1.5 4-4v-1a3 3 0 0 0-6 0v1c0 2.5 1.5 4 4 4z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M16 10c0-3.3-2.7-6-6-6s-6 2.7-6 6v3c0 2 1.5 4 4 4h4c2.5 0 4-2 4-4v-3z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M7 17v3h10v-3H7z" />
-  </svg>
-);
-
-const KickboxingIcon = () => (
-  <svg className="w-16 h-16 text-orange-500/90 drop-shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-transform duration-500 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25">
-    {/* Cabeza del atleta */}
-    <circle cx="12" cy="3.5" r="1.4" strokeLinecap="round" />
-    {/* Torso en posición de guardia */}
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 5l-1 4.5" />
-    {/* Brazo derecho extendido con puño (guante) */}
-    <path strokeLinecap="round" strokeLinejoin="round" d="M11 6.5l-4.5 2.5" />
-    <rect x="4.5" y="8" width="2.2" height="1.5" rx="0.5" strokeLinecap="round" strokeLinejoin="round" />
-    {/* Brazo izquierdo en guardia */}
-    <path strokeLinecap="round" strokeLinejoin="round" d="M11.5 7l3 1.5" />
-    <rect x="14" y="7.5" width="1.8" height="1.3" rx="0.4" strokeLinecap="round" strokeLinejoin="round" />
-    {/* Pierna de apoyo */}
-    <path strokeLinecap="round" strokeLinejoin="round" d="M11 9.5l-1 5.5" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M10 15l-1 3.5" />
-    {/* Pierna de patada circular elevada (roundhouse) */}
-    <path strokeLinecap="round" strokeLinejoin="round" d="M11 9.5l2 3" />
-    {/* Espinillera / tibia en el impacto */}
-    <path strokeLinecap="round" strokeLinejoin="round" d="M13 12.5l4.5-2" />
-    <rect x="16.5" y="9.5" width="1.5" height="2.5" rx="0.5" transform="rotate(-25 16.5 9.5)" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-const MmaIcon = () => (
-  <svg className="w-16 h-16 text-yellow-500/90 drop-shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-500 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25">
-    {/* Octágono MMA */}
-    <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 2.5h7l4 4v7l-4 4h-7l-4-4v-7l4-4z" />
-    {/* Guante/puño central */}
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 11.5c0-1.1.9-2 2-2h2c1.1 0 2 .9 2 2v1.5c0 .8-.7 1.5-1.5 1.5h-3c-.8 0-1.5-.7-1.5-1.5v-1.5z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M11 9.5V8M13 9.5V8" />
-  </svg>
-);
-
-const BjjIcon = () => (
-  <svg className="w-16 h-16 text-yellow-600/90 drop-shadow-[0_0_15px_rgba(202,138,4,0.3)] transition-transform duration-500 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12h12M12 6v12" strokeDasharray="1 2" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 9l3 3 3-3M9 15l3-3 3 3" />
-  </svg>
-);
+// Category inline SVG Icons
 
 const GloveIcon = () => (
   <svg className="w-12 h-12 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -301,21 +258,6 @@ export default function Home() {
     toastTimerRef.current = setTimeout(() => {
       setNotification(null);
     }, 3500);
-  };
-
-  const getDisciplineIcon = (id: string) => {
-    switch (id) {
-      case "Boxeo":
-        return <BoxeoIcon />;
-      case "Kickboxing":
-        return <KickboxingIcon />;
-      case "MMA":
-        return <MmaIcon />;
-      case "BJJ":
-        return <BjjIcon />;
-      default:
-        return <BoxeoIcon />;
-    }
   };
 
   const getCategoryIcon = (id: string) => {
@@ -464,10 +406,12 @@ export default function Home() {
                     onClick={() => handleSelectDiscipline(discipline.id)}
                     className={`group cursor-pointer bg-neutral-900 border rounded-2xl p-6 flex flex-col items-center text-center space-y-4 hover:scale-105 hover:shadow-[0_0_30px_rgba(234,179,8,0.06)] transition-all duration-300 w-full ${discipline.accentColor}`}
                   >
-                    {/* Visual Aura & Icon */}
-                    <div className={`w-28 h-28 rounded-full bg-gradient-to-b ${discipline.iconBg} border border-neutral-800/40 flex items-center justify-center relative overflow-hidden transition-all duration-300 group-hover:border-yellow-500/20`}>
-                      <div className="absolute w-14 h-14 rounded-full bg-yellow-500/5 filter blur-xl group-hover:bg-yellow-500/15 transition-colors duration-500" />
-                      {getDisciplineIcon(discipline.id)}
+                    <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5 flex items-center justify-center">
+                      <img
+                        src={discipline.image}
+                        alt={discipline.name}
+                        className="w-full h-full object-contain drop-shadow-[0_0_20px_rgba(245,158,11,0.2)] group-hover:drop-shadow-[0_0_32px_rgba(245,158,11,0.45)] group-hover:scale-110 transition-all duration-300"
+                      />
                     </div>
 
                     <div className="space-y-1">
