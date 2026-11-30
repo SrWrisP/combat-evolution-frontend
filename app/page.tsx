@@ -81,6 +81,13 @@ const DISCIPLINES: Discipline[] = [
   },
 ];
 
+const DISCIPLINE_CATEGORIES: Record<string, string[]> = {
+  Boxeo: ["Guantes", "Ropa", "Accesorios"],
+  Kickboxing: ["Guantes", "Canilleras", "Ropa", "Accesorios"],
+  MMA: ["Guantes", "Canilleras", "Ropa", "Accesorios"],
+  BJJ: ["Ropa", "Accesorios"],
+};
+
 const CATEGORIES: EquipmentCategory[] = [
   {
     id: "Guantes",
@@ -97,14 +104,8 @@ const CATEGORIES: EquipmentCategory[] = [
   {
     id: "Ropa",
     name: "Ropa",
-    description: "Shorts de compresión, rashguards y remeras ultra livianas.",
+    description: "Shorts de compresión, rashguards y camisetas ultra livianas.",
     iconBg: "from-yellow-500/15 to-neutral-950",
-  },
-  {
-    id: "Gi",
-    name: "Gi",
-    description: "Kimonos reforzados de alta calidad para jiu-jitsu.",
-    iconBg: "from-yellow-600/15 to-neutral-950",
   },
   {
     id: "Accesorios",
@@ -277,13 +278,35 @@ export default function Home() {
     }
   };
 
-  // Filter category options based on discipline (Gi only visible for BJJ)
-  const filteredCategories = CATEGORIES.filter((category) => {
-    if (category.id === "Gi") {
-      return selections.disciplina === "BJJ";
+  // Filter category options based on selected discipline, maintaining indicated order
+  const selectedDiscipline = selections.disciplina;
+  const allowedCategoryIds = selectedDiscipline ? DISCIPLINE_CATEGORIES[selectedDiscipline] ?? [] : [];
+  const filteredCategories = allowedCategoryIds
+    .map((id) => CATEGORIES.find((category) => category.id === id))
+    .filter((category): category is EquipmentCategory => category !== undefined);
+
+  const getCategoryDescription = (categoryId: string, defaultDescription: string) => {
+    if (selectedDiscipline === "BJJ" && categoryId === "Ropa") {
+      return "Rashguards, shorts No-Gi, licras de compresión y kimonos.";
     }
-    return true;
-  });
+    if (selectedDiscipline === "BJJ" && categoryId === "Accesorios") {
+      return "Protectores bucales, tape deportivo, cinturones y bolsos de gimnasio.";
+    }
+    if (selectedDiscipline === "MMA" && categoryId === "Guantes") {
+      return "Guantillas de MMA para sparring y combate con agarre libre.";
+    }
+    return defaultDescription;
+  };
+
+  const getCategoryGridClass = (count: number) => {
+    if (count === 2) {
+      return "grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto";
+    }
+    if (count === 3) {
+      return "grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto";
+    }
+    return "grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto";
+  };
 
   return (
     <main className="flex-grow flex flex-col font-sans">
@@ -436,19 +459,19 @@ export default function Home() {
 
           {/* STEP 2: CATEGORIES */}
           {currentStep === 2 && (
-            <div className="space-y-8 animate-fade-in max-w-4xl mx-auto">
+            <div className="space-y-8 animate-fade-in max-w-5xl mx-auto">
               <div className="text-center">
                 <p className="text-yellow-500 text-xs font-bold tracking-widest uppercase mb-1">Elige el tipo de equipamiento</p>
                 <h2 className="text-xl font-bold text-white uppercase tracking-tight font-display" style={{ fontFamily: "var(--font-display)" }}>Selecciona tu Equipo</h2>
                 <div className="w-12 h-[2px] bg-yellow-500 mx-auto mt-3" />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-center">
+              <div className={getCategoryGridClass(filteredCategories.length)}>
                 {filteredCategories.map((category) => (
                   <button
                     key={category.id}
                     id={`category-${category.id}`}
-                    onClick={() => handleSelectCategory(category.name)}
+                    onClick={() => handleSelectCategory(category.id)}
                     className="group cursor-pointer bg-neutral-900 border border-neutral-800/80 hover:border-yellow-500/50 rounded-2xl p-6 flex flex-col items-center text-center space-y-4 hover:scale-105 hover:shadow-[0_0_25px_rgba(234,179,8,0.06)] transition-all duration-300 w-full"
                   >
                     {/* Visual Aura & Icon */}
@@ -462,7 +485,7 @@ export default function Home() {
                         {category.name}
                       </h3>
                       <p className="text-xs text-neutral-400 leading-relaxed line-clamp-2 min-h-[2.5rem]">
-                        {category.description}
+                        {getCategoryDescription(category.id, category.description)}
                       </p>
                     </div>
 
