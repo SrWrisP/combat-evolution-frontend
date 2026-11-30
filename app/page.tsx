@@ -24,7 +24,7 @@ interface EquipmentCategory {
   id: string;
   name: string;
   description: string;
-  iconBg: string;
+  image: string;
 }
 
 // API response shape from backend
@@ -93,67 +93,27 @@ const CATEGORIES: EquipmentCategory[] = [
     id: "Guantes",
     name: "Guantes",
     description: "Protección de nudillos superior y soporte muñeca ergonómico.",
-    iconBg: "from-amber-500/15 to-neutral-950",
+    image: "/categorias/guantes.png",
   },
   {
     id: "Canilleras",
     name: "Canilleras",
     description: "Espuma inyectada de triple capa para impactos pesados.",
-    iconBg: "from-orange-500/15 to-neutral-950",
+    image: "/categorias/canilleras.png",
   },
   {
     id: "Ropa",
     name: "Ropa",
     description: "Shorts de compresión, rashguards y camisetas ultra livianas.",
-    iconBg: "from-yellow-500/15 to-neutral-950",
+    image: "/categorias/ropa.png",
   },
   {
     id: "Accesorios",
     name: "Accesorios",
     description: "Vendas, protectores bucales, gorros y bolsos de gimnasio.",
-    iconBg: "from-amber-600/10 to-neutral-950",
+    image: "/categorias/accesorios.png",
   },
 ];
-
-// Category inline SVG Icons
-
-const GloveIcon = () => (
-  <svg className="w-12 h-12 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 14c2.5 0 4-1.5 4-4v-1a3 3 0 0 0-6 0v1c0 2.5 1.5 4 4 4z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M16 10c0-3.3-2.7-6-6-6s-6 2.7-6 6v3c0 2 1.5 4 4 4h4c2.5 0 4-2 4-4v-3z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M7 17v3h10v-3H7z" />
-  </svg>
-);
-
-const ShinIcon = () => (
-  <svg className="w-12 h-12 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <rect x="7" y="2" width="10" height="15" rx="2" strokeLinecap="round" strokeLinejoin="round" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M7 17l-2 5h14l-2-5" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M10 6h4M10 10h4" />
-  </svg>
-);
-
-const ClothingIcon = () => (
-  <svg className="w-12 h-12 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4L4 7v3c0 5.25 3.42 10.15 8 11.5 4.58-1.35 8-6.25 8-11.5V7l-8-3z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 11l2 2 4-4" />
-  </svg>
-);
-
-const GiIcon = () => (
-  <svg className="w-12 h-12 text-yellow-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M5 3h14l3 7h-4l-2-4-2 4h-4l-2-4-2 4H2l3-7z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M7 10v11h10V10" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v11" />
-  </svg>
-);
-
-const AccessoryIcon = () => (
-  <svg className="w-12 h-12 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" />
-  </svg>
-);
 
 export default function Home() {
   const { addItem, openCart } = useCart();
@@ -259,23 +219,6 @@ export default function Home() {
     toastTimerRef.current = setTimeout(() => {
       setNotification(null);
     }, 3500);
-  };
-
-  const getCategoryIcon = (id: string) => {
-    switch (id) {
-      case "Guantes":
-        return <GloveIcon />;
-      case "Canilleras":
-        return <ShinIcon />;
-      case "Ropa":
-        return <ClothingIcon />;
-      case "Gi":
-        return <GiIcon />;
-      case "Accesorios":
-        return <AccessoryIcon />;
-      default:
-        return <AccessoryIcon />;
-    }
   };
 
   // Filter category options based on selected discipline, maintaining indicated order
@@ -474,10 +417,12 @@ export default function Home() {
                     onClick={() => handleSelectCategory(category.id)}
                     className="group cursor-pointer bg-neutral-900 border border-neutral-800/80 hover:border-yellow-500/50 rounded-2xl p-6 flex flex-col items-center text-center space-y-4 hover:scale-105 hover:shadow-[0_0_25px_rgba(234,179,8,0.06)] transition-all duration-300 w-full"
                   >
-                    {/* Visual Aura & Icon */}
-                    <div className={`w-20 h-20 rounded-full bg-gradient-to-b ${category.iconBg} border border-neutral-800 flex items-center justify-center relative overflow-hidden transition-all duration-300 group-hover:border-yellow-500/30`}>
-                      <div className="absolute w-10 h-10 rounded-full bg-yellow-500/5 filter blur-lg" />
-                      {getCategoryIcon(category.id)}
+                    <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5 flex items-center justify-center">
+                      <img
+                        src={category.image}
+                        alt={category.name}
+                        className="w-full h-full object-contain drop-shadow-[0_0_20px_rgba(245,158,11,0.2)] group-hover:drop-shadow-[0_0_32px_rgba(245,158,11,0.45)] group-hover:scale-110 transition-all duration-300"
+                      />
                     </div>
 
                     <div className="space-y-1">
@@ -581,12 +526,16 @@ export default function Home() {
                               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
                           ) : (
-                            /* Fallback SVG si no hay imagen */
-                            <div className="w-full h-full flex items-center justify-center">
-                              <div className="absolute w-28 h-28 rounded-full bg-yellow-500/5 filter blur-2xl group-hover:bg-yellow-500/10 transition-colors duration-500" />
-                              <div className="z-10 opacity-60">
-                                {getCategoryIcon(selections.categoria ?? "Accesorios")}
-                              </div>
+                            /* Fallback si no hay imagen */
+                            <div className="w-full h-full flex items-center justify-center p-6">
+                              <img
+                                src={
+                                  CATEGORIES.find((c) => c.id === selections.categoria)?.image ??
+                                  "/categorias/accesorios.png"
+                                }
+                                alt={producto.nombre}
+                                className="w-24 h-24 object-contain opacity-60 drop-shadow-[0_0_15px_rgba(245,158,11,0.2)]"
+                              />
                             </div>
                           )}
                         </Link>
