@@ -60,7 +60,7 @@ export default function Login() {
       <div className="w-full max-w-md bg-neutral-900/40 border border-neutral-900 rounded-3xl p-8 md:p-10 backdrop-blur-md z-10 relative shadow-[0_25px_60px_rgba(0,0,0,0.8)] overflow-hidden">
         {/* Top subtle gradient line */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-600" />
-        
+
         {/* Logo and title */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center space-x-3 mb-6 group cursor-pointer">
@@ -75,7 +75,7 @@ export default function Login() {
             Iniciar <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500">Sesión</span>
           </h1>
           <p className="text-xs text-neutral-400 mt-2">
-            Ingresa al panel administrativo para gestionar el catálogo de productos.
+            Accede a tu cuenta para comprar, dejar reseñas y seguir tus pedidos.
           </p>
         </div>
 
@@ -99,7 +99,7 @@ export default function Login() {
             <input
               type="email"
               required
-              placeholder="ejemplo@combatevolution.com"
+              placeholder="tu@correo.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full bg-neutral-950 border border-neutral-800/80 focus:border-yellow-500/80 focus:ring-1 focus:ring-yellow-500/80 text-white rounded-xl px-4 py-3.5 text-sm transition-all duration-200 outline-none placeholder-neutral-600 font-sans"
