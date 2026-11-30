@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { Zap } from "lucide-react";
+import { API_URL } from "@/lib/api";
+import { useCart } from "@/context/CartContext";
 
 interface Selections {
   disciplina: string | null;
@@ -26,33 +27,22 @@ interface EquipmentCategory {
   iconBg: string;
 }
 
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  category: string;
-  discipline: string;
-  description: string;
-  imageBg: string;
-  rating: number;
-  specs: string[];
-}
-
 // API response shape from backend
 interface ApiVariante {
-  id: number;
-  talla: string;
-  precio: number;
+  id: string;
+  sku: string;
+  talla?: string;
+  precio: number | string;
   stock: number;
   atributos?: Record<string, string>;
 }
 
 interface ApiProduct {
-  id: number;
+  id: string;
   nombre: string;
   descripcion: string;
-  imagen_url: string;
-  categoria: string;
+  imagen_url: string | null;
+  categoria?: string;
   variantes: ApiVariante[];
 }
 
@@ -118,222 +108,6 @@ const CATEGORIES: EquipmentCategory[] = [
     description: "Vendas, protectores bucales, gorros y bolsos de gimnasio.",
     iconBg: "from-amber-600/10 to-neutral-950",
   },
-];
-
-const MOCK_PRODUCTS: Product[] = [
-  // Boxeo
-  {
-    id: 1,
-    name: "Guantes Boxeo Apex Gold",
-    price: 89.90,
-    category: "Guantes",
-    discipline: "Boxeo",
-    description: "Cuero genuino, absorción de impacto de triple densidad y soporte ergonómico.",
-    imageBg: "from-amber-600/25 to-neutral-900",
-    rating: 4.9,
-    specs: ["Cuero genuino", "Triple densidad"],
-  },
-  {
-    id: 2,
-    name: "Guantes Boxeo Challenger Black",
-    price: 59.90,
-    category: "Guantes",
-    discipline: "Boxeo",
-    description: "Ideal para sparring diario y trabajo en saco. Ajuste ceñido y cómodo.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.7,
-    specs: ["Doble costura", "Protección de pulgar"],
-  },
-  {
-    id: 3,
-    name: "Shorts Boxeo Ring Ready",
-    price: 35.00,
-    category: "Ropa",
-    discipline: "Boxeo",
-    description: "Corte clásico de boxeo con pretina elástica ancha para máxima movilidad.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.7,
-    specs: ["15% Elastano", "Ultra ligero"],
-  },
-  {
-    id: 4,
-    name: "Vendas Elastic-Wrap Pro (5m)",
-    price: 15.00,
-    category: "Accesorios",
-    discipline: "Boxeo",
-    description: "Vendas semi-elásticas para un soporte óptimo de muñecas y nudillos.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.8,
-    specs: ["5 Metros", "Cierre de Velcro"],
-  },
-  {
-    id: 5,
-    name: "Protector Tibial Sparring Boxeo",
-    price: 49.90,
-    category: "Canilleras",
-    discipline: "Boxeo",
-    description: "Protección tibial flexible para sparrings complementarios en gimnasio.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.5,
-    specs: ["Correas elásticas", "Espuma ligera"],
-  },
-  // Taekwondo
-  {
-    id: 6,
-    name: "Guantes Muay Thai Chiang Mai",
-    price: 95.00,
-    category: "Guantes",
-    discipline: "Taekwondo",
-    description: "Diseño tailandés clásico con distribución de peso optimizada para clinch.",
-    imageBg: "from-orange-600/25 to-neutral-900",
-    rating: 4.9,
-    specs: ["Hecho a mano", "Cuero Premium"],
-  },
-  {
-    id: 7,
-    name: "Canilleras Muay Thai Kick Armor",
-    price: 79.99,
-    category: "Canilleras",
-    discipline: "Taekwondo",
-    description: "Máxima protección tibial y de empeine. Ajuste seguro para pateo pesado.",
-    imageBg: "from-orange-600/25 to-neutral-900",
-    rating: 4.8,
-    specs: ["Doble velcro", "Capa reforzada"],
-  },
-  {
-    id: 8,
-    name: "Shorts Muay Thai Retro Satín",
-    price: 39.90,
-    category: "Ropa",
-    discipline: "Taekwondo",
-    description: "Satén de alta calidad con aberturas laterales anchas para patadas altas.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.9,
-    specs: ["100% Satín", "Corte tradicional"],
-  },
-  {
-    id: 9,
-    name: "Tobilleras Elásticas Muay Thai",
-    price: 18.00,
-    category: "Accesorios",
-    discipline: "Taekwondo",
-    description: "Protección y soporte articular para los tobillos durante pivotes y patadas.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.6,
-    specs: ["Algodón elástico", "Soporte tobillo"],
-  },
-  // MMA
-  {
-    id: 10,
-    name: "Guantes MMA Grappling Hybrid",
-    price: 65.00,
-    category: "Guantes",
-    discipline: "MMA",
-    description: "Palma abierta para transiciones rápidas entre golpeo y sumisión.",
-    imageBg: "from-yellow-600/25 to-neutral-900",
-    rating: 4.7,
-    specs: ["Cuero sintético", "Palma abierta"],
-  },
-  {
-    id: 11,
-    name: "Canilleras MMA Shield Flex",
-    price: 74.50,
-    category: "Canilleras",
-    discipline: "MMA",
-    description: "Protección articulada ultra-flexible que permite grappling en el suelo.",
-    imageBg: "from-yellow-600/25 to-neutral-900",
-    rating: 4.8,
-    specs: ["Neopreno stretch", "Espuma flexible"],
-  },
-  {
-    id: 12,
-    name: "Rashguard MMA Shield Edition",
-    price: 45.00,
-    category: "Ropa",
-    discipline: "MMA",
-    description: "Tejido de compresión que protege la piel contra raspaduras.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.8,
-    specs: ["Costuras planas", "Antibacteriano"],
-  },
-  {
-    id: 13,
-    name: "Protector Bucal Gel-Fit Pro",
-    price: 20.00,
-    category: "Accesorios",
-    discipline: "MMA",
-    description: "Ajuste hervir-y-morder con revestimiento de gel para máxima protección.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.9,
-    specs: ["Ajuste por calor", "Estuche ventilado"],
-  },
-  // BJJ
-  {
-    id: 14,
-    name: "Kimono BJJ Vanuatu Weave",
-    price: 149.99,
-    category: "Gi",
-    discipline: "BJJ",
-    description: "Chaqueta Pearl Weave de 450 GSM con pantalones ripstop duraderos.",
-    imageBg: "from-yellow-700/25 to-neutral-900",
-    rating: 5.0,
-    specs: ["450 GSM Pearl Weave", "IBJJF Aprobado"],
-  },
-  {
-    id: 15,
-    name: "Kimono BJJ Ronin Elements",
-    price: 129.90,
-    category: "Gi",
-    discipline: "BJJ",
-    description: "Kimono ligero ideal para climas cálidos y pesaje diario en competencia.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.8,
-    specs: ["350 GSM Light Pearl", "Pantalones Ripstop"],
-  },
-  {
-    id: 16,
-    name: "Rashguard BJJ Grappler Elite",
-    price: 48.00,
-    category: "Ropa",
-    discipline: "BJJ",
-    description: "Corte entallado de compresión para entrenamiento No-Gi avanzado.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.9,
-    specs: ["Diseño sublimado", "Banda de silicona"],
-  },
-  {
-    id: 17,
-    name: "Cinturón de BJJ Premium",
-    price: 25.00,
-    category: "Accesorios",
-    discipline: "BJJ",
-    description: "Cinturón de algodón 100% grueso con barra de rango reglamentaria.",
-    imageBg: "from-neutral-800 to-neutral-900",
-    rating: 4.9,
-    specs: ["100% Algodón", "Barra de grado"],
-  },
-  {
-    id: 18,
-    name: "Guantes BJJ Vale Tudo Classic",
-    price: 59.90,
-    category: "Guantes",
-    discipline: "BJJ",
-    description: "Guantes ligeros de combate tradicionales para entrenamiento híbrido de grappling.",
-    imageBg: "from-yellow-700/25 to-neutral-900",
-    rating: 4.6,
-    specs: ["Acolchado ligero", "Cierre rápido"],
-  },
-  {
-    id: 19,
-    name: "Canilleras Neopreno Grappling",
-    price: 69.90,
-    category: "Canilleras",
-    discipline: "BJJ",
-    description: "Diseño tubular de neopreno que se mantiene en su sitio al luchar en el tatami.",
-    imageBg: "from-yellow-700/25 to-neutral-900",
-    rating: 4.7,
-    specs: ["Ajuste de manga", "Lavable a máquina"],
-  }
 ];
 
 // Beautiful inline SVG Icons
@@ -407,51 +181,44 @@ const AccessoryIcon = () => (
 );
 
 export default function Home() {
-  const router = useRouter();
+  const { addItem, openCart } = useCart();
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [selections, setSelections] = useState<Selections>({
     disciplina: null,
     categoria: null,
   });
-  const [cart, setCart] = useState<number[]>([]);
   const [notification, setNotification] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // API data states
   const [productos, setProductos] = useState<ApiProduct[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Estados de autenticación
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-  const [userRole, setUserRole] = useState<string>("");
-  const [showDropdown, setShowDropdown] = useState<boolean>(false);
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const rol = localStorage.getItem("rol");
-    if (token) {
-      setIsLoggedIn(true);
-      if (rol) {
-        setUserRole(rol.toUpperCase());
-      }
-    }
+  const handleReset = useCallback(() => {
+    setSelections({
+      disciplina: null,
+      categoria: null,
+    });
+    setCurrentStep(1);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("rol");
-    setIsLoggedIn(false);
-    setUserRole("");
-    setShowDropdown(false);
-    router.push("/login");
-  };
+  useEffect(() => {
+    const onResetHome = () => handleReset();
+    window.addEventListener("ce:reset-home", onResetHome);
+    return () => window.removeEventListener("ce:reset-home", onResetHome);
+  }, [handleReset]);
 
   useEffect(() => {
     if (currentStep === 3) {
       setIsLoading(true);
-      fetch(`http://127.0.0.1:8000/productos?disciplina=${selections.disciplina}&categoria=${selections.categoria}`)
+      fetch(
+        `${API_URL}/productos?disciplina=${encodeURIComponent(
+          selections.disciplina ?? ""
+        )}&categoria=${encodeURIComponent(selections.categoria ?? "")}`
+      )
         .then((res) => res.json())
         .then((data: ApiProduct[]) => {
-          setProductos(data);
+          setProductos(Array.isArray(data) ? data : []);
         })
         .catch((err) => {
           console.error("Error fetching productos:", err);
@@ -478,14 +245,6 @@ export default function Home() {
     setCurrentStep(3);
   };
 
-  const handleReset = () => {
-    setSelections({
-      disciplina: null,
-      categoria: null,
-    });
-    setCurrentStep(1);
-  };
-
   const handleGoBack = () => {
     if (currentStep === 2) {
       setSelections((prev) => ({ ...prev, disciplina: null }));
@@ -496,12 +255,35 @@ export default function Home() {
     }
   };
 
-  const addToCart = (productId: number, productName: string) => {
-    setCart((prev) => [...prev, productId]);
-    setNotification(`¡${productName} añadido al carrito!`);
-    setTimeout(() => {
+  const handleAddProduct = (producto: ApiProduct) => {
+    const variante = producto.variantes?.find((v) => v.stock > 0);
+    if (!variante) return;
+
+    const etiquetaVariante =
+      variante.atributos?.onzas ||
+      variante.atributos?.talla ||
+      variante.talla ||
+      variante.sku ||
+      "Única";
+
+    addItem({
+      productoId: producto.id,
+      varianteId: variante.id,
+      nombre: producto.nombre,
+      sku: variante.sku,
+      etiquetaVariante,
+      precio: Number(variante.precio),
+      stockMaximo: variante.stock,
+      imagenUrl: producto.imagen_url,
+    });
+
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setNotification(`¡${producto.nombre} (${etiquetaVariante}) añadido al carrito!`);
+    toastTimerRef.current = setTimeout(() => {
       setNotification(null);
-    }, 3000);
+    }, 3500);
   };
 
   const getDisciplineIcon = (id: string) => {
@@ -544,141 +326,29 @@ export default function Home() {
     return true;
   });
 
-  // Filter products matching BOTH discipline and category
-  const filteredProducts = MOCK_PRODUCTS.filter(
-    (product) =>
-      product.discipline === selections.disciplina &&
-      product.category === selections.categoria
-  );
-
   return (
     <main className="flex-grow flex flex-col font-sans">
 
-      {/* Navbar Superior Fijo */}
-      <header className="border-b border-neutral-900 bg-neutral-950/80 backdrop-blur-md sticky top-0 z-50 transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div
-            id="btn-navbar-logo"
-            className="flex items-center space-x-3 group cursor-pointer"
-            onClick={handleReset}
-          >
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 shadow-[0_0_15px_rgba(234,179,8,0.4)] transition-transform duration-300 group-hover:scale-105">
-              CE
-            </div>
-            <span className="text-xl font-black tracking-wider text-white">
-              COMBAT<span className="text-yellow-500">EVOLUTION</span>
-            </span>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            {!isLoggedIn ? (
-              <Link
-                href="/login"
-                className="flex items-center space-x-2 border border-neutral-850 hover:border-yellow-500/35 bg-transparent hover:bg-neutral-800 text-neutral-300 hover:text-white px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 group"
-              >
-                <svg className="w-4 h-4 text-neutral-400 group-hover:text-yellow-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                <span>Iniciar Sesión</span>
-              </Link>
-            ) : (
-              <div className="relative">
-                <button
-                  onClick={() => setShowDropdown(!showDropdown)}
-                  className="flex items-center space-x-2 border border-neutral-850 hover:border-yellow-500/35 bg-transparent hover:bg-neutral-800 text-neutral-300 hover:text-white px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 group cursor-pointer"
-                >
-                  <svg className="w-4 h-4 text-neutral-400 group-hover:text-yellow-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                  <span>Mi Cuenta</span>
-                  <svg className={`w-3.5 h-3.5 text-neutral-400 group-hover:text-white transition-transform duration-300 ${showDropdown ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-
-                {showDropdown && (
-                  <>
-                    <div 
-                      className="fixed inset-0 z-10" 
-                      onClick={() => setShowDropdown(false)}
-                    />
-                    <div className="absolute right-0 mt-2 w-48 rounded-xl border border-neutral-800 bg-neutral-950/95 backdrop-blur-md shadow-[0_10px_25px_rgba(0,0,0,0.5)] z-20 py-1.5 animate-fade-in overflow-hidden">
-                      <div className="px-4 py-2 border-b border-neutral-900 text-left">
-                        <p className="text-[10px] text-neutral-500 font-semibold uppercase tracking-wider">Rol actual</p>
-                        <p className="text-xs font-bold text-yellow-500">{userRole}</p>
-                      </div>
-                      
-                      {(userRole === "ADMIN" || userRole === "VENDEDOR") && (
-                        <Link
-                          href="/admin/inventario"
-                          onClick={() => setShowDropdown(false)}
-                          className="flex items-center space-x-2 px-4 py-2.5 text-xs font-semibold text-neutral-300 hover:text-white hover:bg-neutral-900/60 transition-colors"
-                        >
-                          <svg className="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z" />
-                          </svg>
-                          <span>Panel de Control</span>
-                        </Link>
-                      )}
-
-                      {userRole === "CLIENTE" && (
-                        <button
-                          onClick={() => {
-                            setShowDropdown(false);
-                            alert("Función 'Mis Pedidos' próximamente disponible.");
-                          }}
-                          className="w-full flex items-center space-x-2 px-4 py-2.5 text-xs font-semibold text-neutral-300 hover:text-white hover:bg-neutral-900/60 transition-colors text-left cursor-pointer"
-                        >
-                          <svg className="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                          </svg>
-                          <span>Mis Pedidos</span>
-                        </button>
-                      )}
-
-                      <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center space-x-2 px-4 py-2.5 text-xs font-semibold text-red-400 hover:text-red-350 hover:bg-neutral-900/60 border-t border-neutral-900 transition-colors text-left cursor-pointer"
-                      >
-                        <svg className="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                        </svg>
-                        <span>Cerrar Sesión</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-
-            <button
-              id="btn-navbar-cart"
-              className="relative p-2.5 rounded-full border border-neutral-800 bg-neutral-900/50 text-neutral-300 hover:text-yellow-500 hover:border-yellow-500/30 transition-all duration-300 group"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
-              {cart.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-yellow-400 to-amber-500 text-neutral-950 font-bold text-xs flex items-center justify-center rounded-full shadow-[0_0_10px_rgba(234,179,8,0.5)] animate-pulse">
-                  {cart.length}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-      </header>
-
       {/* Floating Notification Toast */}
       {notification && (
-        <div className="fixed bottom-6 right-6 z-50 bg-gradient-to-r from-neutral-900 to-neutral-950 border border-yellow-500/40 text-white px-5 py-4 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center space-x-3 animate-slide-in-right max-w-sm backdrop-blur-md">
-          <div className="w-8 h-8 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500">
+        <div className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-neutral-900 to-neutral-950 border border-yellow-500/40 text-white px-5 py-4 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center space-x-3 max-w-sm backdrop-blur-md">
+          <div className="w-8 h-8 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500 shrink-0">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-neutral-100">{notification}</p>
-            <p className="text-xs text-neutral-400">El producto se agregó a tu pedido.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setNotification(null);
+                openCart();
+              }}
+              className="text-xs font-bold text-yellow-400 hover:text-yellow-300 underline cursor-pointer mt-0.5"
+            >
+              Ver carrito
+            </button>
           </div>
         </div>
       )}
@@ -901,6 +571,11 @@ export default function Home() {
                   {productos.map((producto) => {
                     const precio = producto.variantes?.[0]?.precio;
                     const tieneVariantes = producto.variantes && producto.variantes.length > 0;
+                    const varianteDisponible = producto.variantes?.find((v) => v.stock > 0);
+                    const categoriaLabel =
+                      producto.variantes?.[0]?.atributos?.categoria ||
+                      selections.categoria ||
+                      "Equipamiento";
                     return (
                       <div
                         key={producto.id}
@@ -909,7 +584,7 @@ export default function Home() {
                         {/* Categoría badge */}
                         <div className="absolute top-4 left-4 z-20">
                           <span className="text-[9px] uppercase tracking-widest bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 px-2.5 py-1 rounded-full font-bold backdrop-blur-sm">
-                            {producto.categoria}
+                            {categoriaLabel}
                           </span>
                         </div>
 
@@ -998,13 +673,21 @@ export default function Home() {
 
                             <button
                               id={`add-to-cart-${producto.id}`}
-                              onClick={() => addToCart(producto.id, producto.nombre)}
-                              className="cursor-pointer bg-neutral-950 border border-neutral-800 text-neutral-200 hover:bg-yellow-500 hover:border-yellow-500 hover:text-neutral-950 font-bold text-xs uppercase px-3.5 py-2 rounded-lg flex items-center space-x-1.5 transition-all duration-300 shadow-sm"
+                              type="button"
+                              disabled={!varianteDisponible}
+                              onClick={() => handleAddProduct(producto)}
+                              className="cursor-pointer bg-neutral-950 border border-neutral-800 text-neutral-200 hover:bg-yellow-500 hover:border-yellow-500 hover:text-neutral-950 font-bold text-xs uppercase px-3.5 py-2 rounded-lg flex items-center space-x-1.5 transition-all duration-300 shadow-sm disabled:opacity-45 disabled:pointer-events-none"
                             >
-                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                              </svg>
-                              <span>Añadir</span>
+                              {varianteDisponible ? (
+                                <>
+                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                                  </svg>
+                                  <span>Añadir</span>
+                                </>
+                              ) : (
+                                <span>Agotado</span>
+                              )}
                             </button>
                           </div>
                         </div>
@@ -1019,7 +702,7 @@ export default function Home() {
                   </svg>
                   <h3 className="text-lg font-semibold text-neutral-300">Sin productos disponibles</h3>
                   <p className="text-sm text-neutral-500 mt-1">
-                    No se encontraron productos para <strong className="text-neutral-400">{selections.disciplina} &gt; {selections.categoria}</strong>. Verifica que la API esté activa en <code className="text-yellow-500/80">127.0.0.1:8000</code>.
+                    No se encontraron productos para <strong className="text-neutral-400">{selections.disciplina} &gt; {selections.categoria}</strong>. Verifica que la API esté activa en <code className="text-yellow-500/80">{API_URL}</code>.
                   </p>
                   <button
                     onClick={handleReset}

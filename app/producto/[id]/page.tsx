@@ -5,11 +5,12 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Star, MessageSquare, Send, LogIn, CheckCircle2, AlertCircle } from "lucide-react";
 import { API_URL } from "@/lib/api";
+import { useCart } from "@/context/CartContext";
 
 interface ApiVariante {
   id: string;
   sku: string;
-  precio: number;
+  precio: number | string;
   stock: number;
   atributos?: Record<string, string>;
 }
@@ -58,11 +59,11 @@ function StarRating({
 
 export default function ProductoDetalle() {
   const { id } = useParams();
+  const { addItem, openCart } = useCart();
   const [producto, setProducto] = useState<ApiProduct | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ApiVariante | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
   const [notification, setNotification] = useState<string | null>(null);
 
   // Reviews state
@@ -126,20 +127,37 @@ export default function ProductoDetalle() {
   }, [id]);
 
   const handleAddToCart = () => {
-    if (!producto || !selectedVariant) return;
-    setCartCount((prev) => prev + 1);
-    setNotification(`¡${producto.nombre} (${selectedVariant.atributos?.talla || "Talla Única"}) añadido al carrito!`);
+    if (!producto || !selectedVariant || selectedVariant.stock <= 0) return;
+
+    const etiquetaVariante =
+      selectedVariant.atributos?.onzas ||
+      selectedVariant.atributos?.talla ||
+      selectedVariant.sku ||
+      "Talla Única";
+
+    addItem({
+      productoId: producto.id,
+      varianteId: selectedVariant.id,
+      nombre: producto.nombre,
+      sku: selectedVariant.sku,
+      etiquetaVariante,
+      precio: Number(selectedVariant.precio),
+      stockMaximo: selectedVariant.stock,
+      imagenUrl: producto.imagen_url,
+    });
+
+    setNotification(`¡${producto.nombre} (${etiquetaVariante}) añadido al carrito!`);
     setTimeout(() => {
       setNotification(null);
-    }, 3000);
+    }, 3500);
   };
 
-  const formatCOP = (val: number) => {
+  const formatCOP = (val: number | string) => {
     return new Intl.NumberFormat("es-CO", {
       style: "currency",
       currency: "COP",
       minimumFractionDigits: 0,
-    }).format(val);
+    }).format(Number(val));
   };
 
   const formatFecha = (iso: string) => {
@@ -213,7 +231,7 @@ export default function ProductoDetalle() {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col justify-center items-center font-sans relative overflow-hidden">
+      <main className="flex-grow bg-neutral-950 text-neutral-100 flex flex-col justify-center items-center font-sans relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1200px] h-[500px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(234,179,8,0.1),rgba(255,255,255,0))] pointer-events-none z-0" />
         <div className="flex flex-col items-center space-y-4 z-10 animate-pulse">
           <svg className="animate-spin h-10 w-10 text-yellow-500" fill="none" viewBox="0 0 24 24">
@@ -228,7 +246,7 @@ export default function ProductoDetalle() {
 
   if (error || !producto) {
     return (
-      <main className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col justify-center items-center font-sans relative overflow-hidden px-6 text-center">
+      <main className="flex-grow bg-neutral-950 text-neutral-100 flex flex-col justify-center items-center font-sans relative overflow-hidden px-6 text-center">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1200px] h-[500px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(239,68,68,0.05),rgba(255,255,255,0))] pointer-events-none z-0" />
         <div className="z-10 space-y-6 max-w-md bg-neutral-900/40 border border-neutral-900 rounded-3xl p-8 backdrop-blur-md">
           <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 mx-auto">
@@ -252,56 +270,40 @@ export default function ProductoDetalle() {
   return (
     <main className="flex-grow flex flex-col font-sans pb-20">
 
-      {/* Header */}
-      <header className="border-b border-neutral-900 bg-neutral-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-3 group cursor-pointer">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
-              CE
-            </div>
-            <span className="text-xl font-black tracking-wider text-white">
-              COMBAT<span className="text-yellow-500">EVOLUTION</span>
-            </span>
-          </Link>
-          
-          <div className="flex items-center space-x-4">
-            <Link
-              href="/"
-              className="text-xs font-bold uppercase tracking-wider text-neutral-400 hover:text-white border border-neutral-800 bg-neutral-900/40 px-4 py-2.5 rounded-xl transition-all duration-300"
-            >
-              Volver a Tienda
-            </Link>
-            <button className="relative p-2.5 rounded-full border border-neutral-800 bg-neutral-900/50 text-neutral-300 group">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-yellow-400 to-amber-500 text-neutral-950 font-bold text-xs flex items-center justify-center rounded-full shadow-[0_0_10px_rgba(234,179,8,0.5)]">
-                  {cartCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-      </header>
-
       {/* Floating Notification */}
       {notification && (
-        <div className="fixed bottom-6 right-6 z-50 bg-gradient-to-r from-neutral-900 to-neutral-950 border border-yellow-500/40 text-white px-5 py-4 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center space-x-3 animate-slide-in-right max-w-sm backdrop-blur-md animate-fade-in">
-          <div className="w-8 h-8 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500">
+        <div className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-neutral-900 to-neutral-950 border border-yellow-500/40 text-white px-5 py-4 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex items-center space-x-3 max-w-sm backdrop-blur-md">
+          <div className="w-8 h-8 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500 shrink-0">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-neutral-100">{notification}</p>
-            <p className="text-xs text-neutral-400">El artículo se agregó a tu pedido.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setNotification(null);
+                openCart();
+              }}
+              className="text-xs font-bold text-yellow-400 hover:text-yellow-300 underline cursor-pointer mt-0.5"
+            >
+              Abrir carrito
+            </button>
           </div>
         </div>
       )}
 
       {/* Product Details Section */}
-      <section className="relative z-10 py-12 px-6 max-w-7xl mx-auto w-full flex-grow">
+      <section className="relative z-10 py-10 px-6 max-w-7xl mx-auto w-full flex-grow">
+        <div className="mb-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-400 hover:text-yellow-400 transition-colors"
+          >
+            ← Volver a la tienda
+          </Link>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           
           {/* LEFT COLUMN: Image display */}
