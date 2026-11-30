@@ -77,19 +77,16 @@ export default function AdminLayout({
           <div className="flex items-center gap-6">
             <Link
               href="/admin/inventario"
-              className="flex items-center space-x-3 group cursor-pointer shrink-0"
+              className="flex items-center gap-3 group cursor-pointer shrink-0"
             >
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
-                CE
-              </div>
-              <div className="hidden sm:flex flex-col">
-                <span className="text-lg font-black tracking-wider text-white">
-                  COMBAT<span className="text-yellow-500">EVOLUTION</span>
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 -mt-1 font-mono">
-                  Panel de Administración
-                </span>
-              </div>
+              <img
+                src="/brand/logo-navbar.png"
+                alt="CombatEvolution"
+                className="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(234,179,8,0.22)]"
+              />
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-widest font-mono bg-yellow-500/10 text-yellow-400 border border-yellow-500/30 shadow-[0_0_10px_rgba(234,179,8,0.1)]">
+                ADMIN
+              </span>
             </Link>
 
             {/* Enlaces del Panel con resaltado activo */}
