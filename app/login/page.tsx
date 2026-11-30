@@ -78,13 +78,12 @@ export default function Login() {
 
         {/* Logo and title */}
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center space-x-3 mb-6 group cursor-pointer">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
-              CE
-            </div>
-            <span className="text-xl font-black tracking-wider text-white">
-              COMBAT<span className="text-yellow-500">EVOLUTION</span>
-            </span>
+          <Link href="/" className="inline-block mb-6 group cursor-pointer">
+            <img
+              src="/brand/logo-full-dark.png"
+              alt="CombatEvolution - Club de Artes Marciales"
+              className="h-16 sm:h-20 w-auto mx-auto object-contain drop-shadow-[0_0_18px_rgba(234,179,8,0.2)] transition-transform duration-300 group-hover:scale-105"
+            />
           </Link>
           <h1 className="text-2xl font-extrabold text-white tracking-tight uppercase">
             Iniciar <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500">Sesión</span>

@@ -41,8 +41,12 @@ export default function AdminLayout({
         <div className="relative flex items-center justify-center">
           {/* Spinner animado con gradiente premium */}
           <div className="w-16 h-16 rounded-full border-2 border-yellow-500 border-t-transparent animate-spin duration-700 shadow-[0_0_20px_rgba(234,179,8,0.2)]" />
-          <div className="absolute w-8 h-8 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 text-xs shadow-[0_0_15px_rgba(234,179,8,0.4)] animate-pulse">
-            CE
+          <div className="absolute flex items-center justify-center">
+            <img
+              src="/brand/logo-navbar.png"
+              alt="CombatEvolution"
+              className="h-9 w-auto object-contain"
+            />
           </div>
         </div>
         <h3 className="text-base font-bold text-neutral-200 mt-6 uppercase tracking-widest font-mono">

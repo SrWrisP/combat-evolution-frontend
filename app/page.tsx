@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { Zap } from "lucide-react";
 import { API_URL } from "@/lib/api";
 import { useCart } from "@/context/CartContext";
 
@@ -119,18 +118,25 @@ const BoxeoIcon = () => (
   </svg>
 );
 
-const MuayThaiIcon = () => (
+const TaekwondoIcon = () => (
   <svg className="w-16 h-16 text-orange-500/90 drop-shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-transform duration-500 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M8 21h8M12 17v4" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M19 17v-4c0-3.866-3.134-7-7-7S5 9.134 5 13v4c0 1.105.895 2 2 2h10c1.105 0 2-.895 2-2z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v3M9 4l1 2M15 4l-1 2" />
+    {/* Figura estilizada de patada alta - pierna extendida */}
+    <circle cx="12" cy="3.5" r="1.5" strokeLinecap="round" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v5l-3 3" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 10l4-4" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 13l-4 4.5c-.5.6-.3 1.4.4 1.7l.6.2" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 10l2 7-2 3" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M14 17l3 1.5" />
   </svg>
 );
 
 const MmaIcon = () => (
   <svg className="w-16 h-16 text-yellow-500/90 drop-shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-500 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 2L4.63 5.16v6.33c0 4.54 3.14 8.79 7.37 9.84l.37.09.37-.09c4.23-1.05 7.37-5.3 7.37-9.84V5.16L12 2z" />
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 10h6M12 7v6M10 14h4" />
+    {/* Octágono MMA */}
+    <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 2.5h7l4 4v7l-4 4h-7l-4-4v-7l4-4z" />
+    {/* Guante/puño central */}
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 11.5c0-1.1.9-2 2-2h2c1.1 0 2 .9 2 2v1.5c0 .8-.7 1.5-1.5 1.5h-3c-.8 0-1.5-.7-1.5-1.5v-1.5z" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M11 9.5V8M13 9.5V8" />
   </svg>
 );
 
@@ -291,7 +297,7 @@ export default function Home() {
       case "Boxeo":
         return <BoxeoIcon />;
       case "Taekwondo":
-        return <Zap className="w-16 h-16 text-orange-500/90 drop-shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-transform duration-500 group-hover:scale-110" strokeWidth={1.25} />;
+        return <TaekwondoIcon />;
       case "MMA":
         return <MmaIcon />;
       case "BJJ":
@@ -358,10 +364,10 @@ export default function Home() {
         <div className="max-w-4xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full border border-yellow-500/20 bg-yellow-500/5 text-yellow-400 text-xs font-semibold tracking-wider uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse"></span>
-            <span>Ajustador Personalizado v1.2</span>
+            <span>Tienda Oficial · Club de Artes Marciales</span>
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white leading-tight uppercase">
+          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white leading-tight uppercase font-display" style={{ fontFamily: "var(--font-display)" }}>
             ARMA TU <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-600 drop-shadow-[0_0_20px_rgba(234,179,8,0.2)]">EQUIPO DE PELEA</span>
           </h1>
 
@@ -435,7 +441,7 @@ export default function Home() {
             <div className="space-y-8 animate-fade-in max-w-4xl mx-auto">
               <div className="text-center">
                 <p className="text-yellow-500 text-xs font-bold tracking-widest uppercase mb-1">Elige tu disciplina principal</p>
-                <h2 className="text-xl font-bold text-white uppercase tracking-tight">Selecciona tu Disciplina</h2>
+                <h2 className="text-xl font-bold text-white uppercase tracking-tight font-display" style={{ fontFamily: "var(--font-display)" }}>Selecciona tu Disciplina</h2>
                 <div className="w-12 h-[2px] bg-yellow-500 mx-auto mt-3" />
               </div>
 
@@ -478,7 +484,7 @@ export default function Home() {
             <div className="space-y-8 animate-fade-in max-w-4xl mx-auto">
               <div className="text-center">
                 <p className="text-yellow-500 text-xs font-bold tracking-widest uppercase mb-1">Elige el tipo de equipamiento</p>
-                <h2 className="text-xl font-bold text-white uppercase tracking-tight">Selecciona tu Equipo</h2>
+                <h2 className="text-xl font-bold text-white uppercase tracking-tight font-display" style={{ fontFamily: "var(--font-display)" }}>Selecciona tu Equipo</h2>
                 <div className="w-12 h-[2px] bg-yellow-500 mx-auto mt-3" />
               </div>
 
@@ -524,7 +530,7 @@ export default function Home() {
                   <p className="text-yellow-500 text-xs font-bold tracking-widest uppercase mb-1">
                     Equipamiento filtrado para {selections.disciplina} &gt; {selections.categoria}
                   </p>
-                  <h2 className="text-2xl font-black tracking-tight text-white uppercase">Resultados de Búsqueda</h2>
+                  <h2 className="text-2xl font-black tracking-tight text-white uppercase font-display" style={{ fontFamily: "var(--font-display)" }}>Resultados de Búsqueda</h2>
                 </div>
                 <div className="flex space-x-3 mt-4 md:mt-0">
                   <button
@@ -721,11 +727,12 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-neutral-900 bg-neutral-950 py-10 px-6 mt-auto text-neutral-500 text-xs z-10">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 rounded bg-yellow-500 text-neutral-950 font-bold flex items-center justify-center text-[10px]">
-              CE
-            </div>
-            <span className="font-bold text-white tracking-wider">COMBAT EVOLUTION</span>
+          <div className="flex items-center">
+            <img
+              src="/brand/logo-full-dark.png"
+              alt="CombatEvolution"
+              className="h-10 w-auto object-contain"
+            />
           </div>
 
           <p className="text-center md:text-left">

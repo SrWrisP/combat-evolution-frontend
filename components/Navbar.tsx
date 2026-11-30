@@ -69,14 +69,13 @@ export default function Navbar() {
           id="btn-navbar-logo"
           type="button"
           onClick={handleLogoClick}
-          className="flex items-center space-x-3 group cursor-pointer text-left"
+          className="flex items-center group cursor-pointer text-left"
         >
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 shadow-[0_0_15px_rgba(234,179,8,0.4)] transition-transform duration-300 group-hover:scale-105">
-            CE
-          </div>
-          <span className="text-xl font-black tracking-wider text-white">
-            COMBAT<span className="text-yellow-500">EVOLUTION</span>
-          </span>
+          <img
+            src="/brand/logo-navbar.png"
+            alt="CombatEvolution"
+            className="h-11 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(234,179,8,0.22)]"
+          />
         </button>
 
         <div className="flex items-center space-x-4">
