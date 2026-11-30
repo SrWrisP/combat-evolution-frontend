@@ -131,30 +131,6 @@ export default function NuevoProducto() {
 
   return (
     <main className="flex-grow flex flex-col font-sans">
-      
-      {/* Header / Navbar */}
-      <header className="border-b border-neutral-900 bg-neutral-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-3 group cursor-pointer">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
-              CE
-            </div>
-            <span className="text-xl font-black tracking-wider text-white">
-              COMBAT<span className="text-yellow-500">EVOLUTION</span>
-            </span>
-          </Link>
-          
-          <div className="flex items-center space-x-4">
-            <Link
-              href="/"
-              className="text-xs font-bold uppercase tracking-wider text-neutral-400 hover:text-white border border-neutral-800 bg-neutral-900/40 px-4 py-2.5 rounded-xl transition-all duration-300"
-            >
-              Volver a Tienda
-            </Link>
-          </div>
-        </div>
-      </header>
-
       {/* Main Admin Section */}
       <section className="relative z-10 flex-grow py-12 px-6">
         <div className="max-w-6xl mx-auto space-y-8">

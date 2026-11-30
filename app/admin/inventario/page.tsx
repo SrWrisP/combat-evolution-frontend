@@ -101,35 +101,6 @@ export default function Inventario() {
 
   return (
     <main className="flex-grow flex flex-col font-sans pb-20">
-      {/* Header / Navbar */}
-      <header className="border-b border-neutral-900 bg-neutral-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-3 group cursor-pointer">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center font-bold text-neutral-950 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-transform duration-300 group-hover:scale-105">
-              CE
-            </div>
-            <span className="text-xl font-black tracking-wider text-white">
-              COMBAT<span className="text-yellow-500">EVOLUTION</span>
-            </span>
-          </Link>
-          
-          <div className="flex items-center space-x-4">
-            <Link
-              href="/"
-              className="text-xs font-bold uppercase tracking-wider text-neutral-400 hover:text-white border border-neutral-800 bg-neutral-900/40 px-4 py-2.5 rounded-xl transition-all duration-300"
-            >
-              Volver a Tienda
-            </Link>
-            <Link
-              href="/admin/nuevo-producto"
-              className="bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-350 hover:to-amber-450 text-neutral-950 text-xs font-extrabold uppercase tracking-wider px-5 py-2.5 rounded-xl transition-all duration-300 shadow-[0_4px_12px_rgba(234,179,8,0.2)]"
-            >
-              + Agregar Producto
-            </Link>
-          </div>
-        </div>
-      </header>
-
       {/* Control / Statistics Section */}
       <section className="relative z-10 py-12 px-6 max-w-7xl mx-auto w-full">
         <div className="space-y-8">
