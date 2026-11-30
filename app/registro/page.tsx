@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { API_URL } from "@/lib/api";
+import TurnstileWidget from "@/components/TurnstileWidget";
 
 export default function Registro() {
   const [nombre, setNombre] = useState("");
@@ -12,6 +14,8 @@ export default function Registro() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [resetCaptcha, setResetCaptcha] = useState(0);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,13 +33,19 @@ export default function Registro() {
       return;
     }
 
+    if (!turnstileToken) {
+      setError("Por favor, completa la verificación de seguridad.");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/registro", {
+      const response = await fetch(`${API_URL}/registro`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-Turnstile-Token": turnstileToken,
         },
         body: JSON.stringify({
           nombre,
@@ -50,11 +60,15 @@ export default function Registro() {
           router.push("/login");
         }, 2500);
       } else {
+        setTurnstileToken(null);
+        setResetCaptcha((prev) => prev + 1);
         const errorData = await response.json().catch(() => ({}));
         setError(errorData.detail || "Error al crear la cuenta. Inténtalo de nuevo.");
       }
     } catch (err) {
       console.error("Error al registrarse:", err);
+      setTurnstileToken(null);
+      setResetCaptcha((prev) => prev + 1);
       setError("No se pudo conectar con el servidor. Verifica que esté activo.");
     } finally {
       setIsLoading(false);
@@ -168,10 +182,18 @@ export default function Registro() {
             />
           </div>
 
+          {/* Turnstile Widget */}
+          <TurnstileWidget
+            onVerify={(token) => setTurnstileToken(token)}
+            onExpire={() => setTurnstileToken(null)}
+            onError={() => setTurnstileToken(null)}
+            resetSignal={resetCaptcha}
+          />
+
           {/* Botón de envío */}
           <button
             type="submit"
-            disabled={isLoading || success}
+            disabled={isLoading || success || !turnstileToken}
             className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-350 hover:to-amber-450 text-neutral-950 py-3.5 rounded-xl text-sm font-extrabold uppercase tracking-wider shadow-[0_5px_20px_rgba(234,179,8,0.2)] hover:shadow-[0_5px_25px_rgba(234,179,8,0.3)] transition-all duration-350 transform hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center space-x-2"
           >
             {isLoading ? (
