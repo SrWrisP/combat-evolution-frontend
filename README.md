@@ -1,86 +1,97 @@
-# CombatEvolution — Frontend
+# CombatEvolution — Frontend Web
 
-> Tienda de equipamiento premium para artes marciales y deportes de contacto.  
-> Interfaz responsiva y animada construida bajo una temática **Dark Mode premium**.
+Aplicación web e-commerce de **CombatEvolution (Club de Artes Marciales)** construida con **Next.js (App Router)**, **TypeScript** y **Tailwind CSS**. Diseñada con estética táctica Dark Mode (`neutral-950` + acentos ámbar/dorado), tipografía `Chakra Petch` y flujo guiado para configurar equipamiento según disciplina.
 
 ---
 
 ## Stack Tecnológico
 
-El proyecto está construido utilizando las siguientes tecnologías principales:
-
-- **Next.js (App Router)**: Framework de React fullstack para la gestión de rutas, layouts jerárquicos y optimización de renderizado en servidor y cliente.
-- **Tailwind CSS**: Framework CSS enfocado en utilidades para el diseño visual, micro-animaciones, gradientes y diseño responsivo adaptado a todo tipo de pantallas (incluyendo monitores ultra-wide).
-- **TypeScript**: Superconjunto de JavaScript para garantizar el tipado estático, solidez y prevención de errores en el código.
-
----
-
-## Logros de la Fase 1
-
-Hemos completado exitosamente las bases del frontend con las siguientes características:
-
-### 1. Diseño UI/UX Premium
-- **Modo Oscuro Inmersivo**: Configuración global de estilos (`bg-neutral-950`, `text-white`) aplicada directamente en el [layout.tsx](file:///c:/Users/crist/OneDrive/Documents/Carpetas/Desarrollo/CombatEvolutionFront/frontend/app/layout.tsx) raíz.
-- **Optimización Ultra-Wide**: Fondos degradados y glows de fondo decorativos (`blur-3xl`) desacoplados de contenedores restrictivos, anclándose al body para abarcar el 100% de la pantalla en cualquier resolución (24"+), manteniendo el contenido centrado a `max-w-7xl`.
-
-### 2. Panel de Administración Integrado
-- **Inventario Completo**: Visualización tabular y fluida en `/admin/inventario` con miniaturas de imágenes, detalles de disciplina, categoría y cálculo de stock total agregado desde variantes.
-- **Subida de Archivos Reales**: Los formularios para crear y editar productos envían datos binarios reales (como imágenes) a través de `FormData` a la API del backend.
-- **Actualización Optimista**: Al eliminar productos, la interfaz de usuario se actualiza inmediatamente (filtrando el estado local) al recibir respuesta exitosa del servidor.
-- **Edición Dinámica**: Formulario para la edición de productos pre-cargando los datos actuales de la API y manejando selectores de variantes dinámicos.
-
-### 3. Autenticación y Seguridad
-- **Registro y Login**: Pantalla pública de registro de clientes en `/registro` con validaciones, y login seguro conectado con la API para la persistencia del token JWT y el rol del usuario.
-- **Navbar Reactivo**: El Navbar responde al estado de sesión en tiempo real: muestra *Iniciar Sesión* para invitados y un menú desplegable premium de *Mi Cuenta* para usuarios autenticados.
-- **Protección de Rutas (Client Guard)**: Implementación de [layout.tsx](file:///c:/Users/crist/OneDrive/Documents/Carpetas/Desarrollo/CombatEvolutionFront/frontend/app/admin/layout.tsx) en el directorio `/admin` que intercepta todas las rutas administrativas del lado del cliente, redirigiendo de inmediato a `/` a los usuarios con rol `CLIENTE` o no autenticados, protegiendo la información con una pantalla de carga animada (spinner premium) antes del chequeo.
+* **Framework:** Next.js 16 (App Router + Turbopack) + React 19
+* **Lenguaje:** TypeScript
+* **Estilos:** Tailwind CSS + `lucide-react`
+* **Tipografía:** `Chakra Petch` (encabezados de impacto) + `Geist` (`next/font/google`)
+* **Estado Global:** React Context (`CartContext`) persistente en `localStorage`
+* **Seguridad y Pagos:** Widget **Cloudflare Turnstile** y redirección oficial a **Wompi Web Checkout**
 
 ---
 
-## Backlog / Próximos Pasos (Fase 2)
+## Estructura Principal (`frontend/`)
 
-Las siguientes funcionalidades serán implementadas a continuación para expandir la experiencia del usuario y completar el flujo de compra:
-
-- [ ] **1. Carrito de Compras Global**
-  - Implementación de un estado local compartido o contexto global (React Context / Zustand) para gestionar la adición, edición y eliminación de ítems en el carrito desde cualquier pantalla (Tienda, Detalles de Producto).
-- [ ] **2. Portal de Usuario (`/mi-cuenta`)**
-  - Creación del portal de clientes `/mi-cuenta` y `/mi-cuenta/pedidos` para ver el historial de compras y hacer seguimiento del estado de los envíos de forma interactiva.
-- [ ] **3. Interfaz del Sistema de Calificaciones/Estrellas**
-  - UI responsiva para calificar productos y ver el desglose detallado de las reseñas con estrellas doradas dinámicas en el portal de detalles.
-
----
-
-## Estructura del Proyecto
-
-```
-app/
-├── admin/
-│   ├── layout.tsx                # Client Guard — Seguridad y carga de rutas administrativas
-│   ├── inventario/page.tsx       # Tabla de productos e interactividad (editar/eliminar)
-│   ├── nuevo-producto/page.tsx   # Formulario con FormData e inputs de variantes
-│   └── editar-producto/[id]/...  # Edición de productos existentes
-├── producto/[id]/page.tsx        # Detalle de producto y selector de tallas/variantes
-├── registro/page.tsx             # Pantalla de registro de nuevos clientes
-├── login/page.tsx                # Pantalla de Login con rol local y tokens
-├── page.tsx                      # Home — Selector interactivo paso a paso
-└── layout.tsx                    # Layout global y estilos de fondo Dark Mode
+```text
+frontend/
+├── app/
+│   ├── layout.tsx                  # Layout raíz, fuentes (Chakra Petch/Geist), Navbar y CartProvider
+│   ├── icon.png                    # Favicon oficial de CombatEvolution
+│   ├── page.tsx                    # Flujo guiado en 3 pasos (Disciplina → Categoría → Catálogo)
+│   ├── login/page.tsx              # Inicio de sesión con Cloudflare Turnstile
+│   ├── registro/page.tsx           # Registro de clientes con Cloudflare Turnstile
+│   ├── checkout/
+│   │   ├── page.tsx                # Formulario de envío, creación de pedido y salto a Wompi
+│   │   └── resultado/page.tsx      # Verificación en vivo de transacción Wompi (?id=...)
+│   ├── mi-cuenta/
+│   │   ├── page.tsx                # Gestión de perfil y datos de envío del cliente
+│   │   └── pedidos/page.tsx        # Historial de compras y botón "Pagar con Wompi" en pendientes
+│   └── admin/
+│       ├── layout.tsx              # Protección RBAC (ADMIN/VENDEDOR) y barra de navegación unificada
+│       ├── inventario/page.tsx     # Listado, búsqueda y eliminación de productos
+│       ├── nuevo-producto/page.tsx # Creación de productos con variantes e imagen
+│       ├── editar-producto/[id]/   # Edición de productos existentes
+│       └── pedidos/page.tsx        # Panel operativo: KPIs, filtros, detalle y cambio de estado
+├── components/
+│   ├── Navbar.tsx                  # Cabecera global con logo, acceso a cuenta y botón de carrito
+│   ├── CartDrawer.tsx              # Carrito lateral con control de cantidades, stock y subtotal COP
+│   └── TurnstileWidget.tsx         # Integración reutilizable de Cloudflare Turnstile
+├── context/
+│   └── CartContext.tsx             # Persistencia de carrito y cálculos globales
+├── lib/
+│   ├── api.ts                      # Centralización de API_URL
+│   ├── format.ts                   # Formateo de moneda COP y fechas es-CO
+│   └── wompi.ts                    # Helpers iniciarPagoWompi() y redirigirACheckoutWompi()
+└── public/
+    ├── brand/                      # Logos oficiales PNG transparentes (logo-navbar, logo-full-dark)
+    ├── disciplinas/                # Emblemas metálicos PNG (boxeo, kickboxing, mma, bjj)
+    └── categorias/                 # Emblemas metálicos PNG (guantes, canilleras, ropa, accesorios)
 ```
 
 ---
 
-## Inicio Rápido
+## Funcionalidades Implementadas
 
-### Requisitos previos
-- Node.js ≥ 18
-- Backend FastAPI corriendo en `http://127.0.0.1:8000` (ver repositorio de la API)
+* **Configurador en 3 pasos:** Selección de disciplina (**Boxeo, Kickboxing, MMA, BJJ**) con filtrado dinámico de categorías válidas por deporte (por ejemplo, sin canilleras en Boxeo y enfoque No-Gi/Gi en BJJ) y grilla adaptable.
+* **Catálogo y Reseñas:** Visualización de variantes, control de stock disponible y reseñas reales conectadas al backend.
+* **Carrito Persistente:** Drawer lateral accesible desde toda la aplicación con validación de stock y vaciado automático al confirmar la orden.
+* **Flujo de Pago Wompi:** Creación del pedido en `/checkout`, redirección firmada al Web Checkout de Wompi, página de verificación en `/checkout/resultado` y reintento de pago desde `/mi-cuenta/pedidos`.
+* **Panel Administrativo Unificado:** Gestión completa de inventario (`/admin/inventario`) y operación de despachos (`/admin/pedidos`) con 4 KPIs en tiempo real, filtros por estado, buscador y transición de estados.
 
-### Instalación y arranque
+---
 
-```bash
-# Instalar dependencias
+## Variables de Entorno (`.env.local`)
+
+Crea el archivo `frontend/.env.local` con:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+```
+
+*(En producción, reemplaza ambas variables por el dominio de tu API y la Site Key productiva de Cloudflare Turnstile).*
+
+---
+
+## Ejecución en Local
+
+```powershell
+cd frontend
+
+# 1. Instalar dependencias
 npm install
 
-# Servidor de desarrollo
-npm run dev
+# 2. Levantar servidor de desarrollo en el puerto 3001
+npx next dev -p 3001
+
+# 3. Verificación de tipos y build de producción
+npx tsc --noEmit
+npm run build
 ```
 
-El servidor local se levantará en [http://localhost:3000](http://localhost:3000) o el puerto asignado automáticamente.
+La aplicación corre en `http://localhost:3001` (puerto configurado en el CORS del Backend).
